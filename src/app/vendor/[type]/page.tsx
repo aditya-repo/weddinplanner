@@ -64,11 +64,10 @@ export interface IVendorData {
   imageAlt: string;  
   category: string
 }
-export default async function VendorList({
-  params,
-}: {
-  params: { type: string };
-}) {
+type VendorPageProps = {
+  params: Promise<{ type: string }>;
+};
+export default async function VendorList({ params }: VendorPageProps) {
   const { type } = await params;
   
   const vendorData = await getVendorData(type);
