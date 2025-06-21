@@ -66,8 +66,8 @@ export interface IVendorData {
 }
 
 const VendorList = async ({ params }: { params: { type: string } }) => {
-  const { type } = await params;
-  const vendorData = await getVendorData(type);
+  const { type } =  params;
+  const vendorData =  getVendorData(type);
 
   const capitalizeFirstLetter = (string: string) => {
     const temp = string.charAt(0).toUpperCase() + string.slice(1);
