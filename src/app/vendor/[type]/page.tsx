@@ -8,8 +8,6 @@ import { faAngleDown, faAngleLeft, faAngleRight, faBowlFood, faLocationArrow, fa
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 
-import { GetServerSideProps } from 'next';
-
 const filterType = [
   {
     id: 1,
