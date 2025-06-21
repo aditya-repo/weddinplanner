@@ -51,11 +51,6 @@ const filterType = [
   }
 ]
 
-interface Props {
-  params: {
-    type: string;
-  };
-}
 
 export interface IVendorData {
   rating: number;            
@@ -70,7 +65,7 @@ export interface IVendorData {
   category: string
 }
 
-const VendorList = async ({ params }: Props) => {
+const VendorList = async ({ params }: { params: { type: string } }) => {
   const { type } = await params;
   const vendorData = await getVendorData(type);
 
