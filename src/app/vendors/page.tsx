@@ -1,5 +1,4 @@
 import VenueSearch from "@/ui/reusable/venue-search";
-import Carousel from "@/ui/reusable/carousel";
 import VendorCatalog from "@/ui/reusable/vendor-catalog";
 import isMobileDevice from "@/util/isMobileScreen";
 import Link from "next/link";

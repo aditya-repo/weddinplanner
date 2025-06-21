@@ -1,4 +1,4 @@
-import { IPhotographerData, IVenueData } from "@/app/vendors/page"
+import { IPhotographerData } from "@/app/vendors/page"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -7,7 +7,7 @@ const PhotographerSearch : React.FC<{photographers: IPhotographerData[]}> = ({ p
         <>
         {photographers.map((vendor, index) => {
             return (
-                <div className="shadow my-2 rounded-lg flex flex-col mt-3">
+                <div key={index} className="shadow my-2 rounded-lg flex flex-col mt-3">
                     <div className=""><Image src={vendor.image} alt="Delhi Card" width={400} height={200} className="rounded-lg h-50 w-full" style={{ objectFit: "cover" }} /></div>
                     <div className="ps-3 py-1.5 pt-1">
                         <Link href={'/jkd'} className=" text-left">

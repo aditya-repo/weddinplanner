@@ -75,7 +75,7 @@ const VendorList = async ({ params }: Props) => {
   const vendorData = await getVendorData(type);
 
   const capitalizeFirstLetter = (string: string) => {
-    let temp = string.charAt(0).toUpperCase() + string.slice(1);
+    const temp = string.charAt(0).toUpperCase() + string.slice(1);
     return temp.replace('-', ' ');
   };
 

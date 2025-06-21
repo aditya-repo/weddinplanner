@@ -50,16 +50,16 @@ const LatestBlog: React.FC = () => {
         <>
             {blogData.map((blog, index) => {
                 return (
-                <div className="shadow my-2 border border-gray-200 rounded-lg flex flex-col">
-                <div className=""><Image src={blog.imgSrc} alt="Delhi Card" width={400} height={200} className="rounded-t-lg h-50 w-full" /></div>
-                <div className="ps-3 py-1.5 pt-1">
-                    <Link href={blog.link} className=" text-left">
-                        <div className="text-lg text-gray-700 py-2">{blog.title}</div>
-                        <p className="text-sm text-gray-500 px-1">{blog.description}</p>
-                        <h4 className="text-xs text-gray-400 py-3"><span>{blog.date}</span></h4>
-                    </Link>
-                </div>
-            </div>
+                    <div key={index} className="shadow my-2 border border-gray-200 rounded-lg flex flex-col">
+                        <div className=""><Image src={blog.imgSrc} alt="Delhi Card" width={400} height={200} className="rounded-t-lg h-50 w-full" /></div>
+                        <div className="ps-3 py-1.5 pt-1">
+                            <Link href={blog.link} className=" text-left">
+                                <div className="text-lg text-gray-700 py-2">{blog.title}</div>
+                                <p className="text-sm text-gray-500 px-1">{blog.description}</p>
+                                <h4 className="text-xs text-gray-400 py-3"><span>{blog.date}</span></h4>
+                            </Link>
+                        </div>
+                    </div>
                 )
             })}
         </>
