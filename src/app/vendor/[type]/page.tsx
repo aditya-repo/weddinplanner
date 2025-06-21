@@ -8,6 +8,8 @@ import { faAngleDown, faAngleLeft, faAngleRight, faBowlFood, faLocationArrow, fa
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 
+import { GetServerSideProps } from 'next';
+
 const filterType = [
   {
     id: 1,
@@ -51,6 +53,9 @@ const filterType = [
   }
 ]
 
+interface Props {
+  params: { type: string };
+}
 
 export interface IVendorData {
   rating: number;            
@@ -64,15 +69,13 @@ export interface IVendorData {
   imageAlt: string;  
   category: string
 }
-
-interface Props {
-  params: {
-    type: string;
-  };
-  searchParams?: { [key: string]: string | string[] | undefined };
-}
-const VendorList = async ({ params }: Props) => {
+export default async function VendorList({
+  params,
+}: {
+  params: { type: string };
+}) {
   const { type } = await params;
+  
   const vendorData = await getVendorData(type);
 
   const capitalizeFirstLetter = (string: string) => {
@@ -145,8 +148,6 @@ const VendorList = async ({ params }: Props) => {
     </div>
   );
 };
-
-export default VendorList;
 
 
 const DesktopHeader: React.FC<{count: number, category: string}> = ({count, category}) => {
