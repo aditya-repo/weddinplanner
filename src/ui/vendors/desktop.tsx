@@ -5,7 +5,46 @@ import { faSatellite, faStar, faUserCircle } from "@fortawesome/free-solid-svg-i
 import Link from "next/link";
 import VendorDisplayCard from "../reusable/vendor-card";
 
-
+const photographerData = [
+    
+    {
+        category: "bridal-makeup",
+        name: "Beauty Sutra",
+        location: "Dwarka",
+        venueType: "Salon",
+        vegPrice: "₹4,500",
+        nonVegPrice: "₹5,500",
+        description: "Complete wedding makeup and hair styling packages.",
+        image: "/vendor/makeup.avif",
+        imageAlt: "Makeup artist applying blush",
+        rating: 4.3,
+      },
+      {
+        category: "bridal-makeup",
+        name: "Faces by Riya",
+        location: "Lajpat Nagar",
+        venueType: "Freelance",
+        vegPrice: "₹5,500",
+        nonVegPrice: "₹6,500",
+        description: "Trendy bridal looks with personalized touch.",
+        image: "/vendor/makeup.avif",
+        imageAlt: "Bridal getting ready",
+        rating: 4.5,
+      },
+    
+      // Catering
+      {
+        category: "food-catering",
+        name: "Tandoori Tadka",
+        location: "Janakpuri",
+        venueType: "Catering Service",
+        vegPrice: "₹800",
+        nonVegPrice: "₹1,000",
+        description: "Delicious North Indian catering for weddings.",
+        image: "/searched/caterers.avif",
+        imageAlt: "Buffet setup by Tandoori Tadka",
+        rating: 4.6,
+      }]
 
 const VendorDestopMain: React.FC = () => {
 
@@ -15,10 +54,10 @@ const VendorDestopMain: React.FC = () => {
         <div className="pt-4 pb-10">
             <div className="flex flex-wrap text-gray-500 gap-1 px-3 my-3 text-sm">
                 <div>Home {" > "}</div>
-                <div>Vendors {" > "}</div>
-                <div>Wedding Venues {" > "}</div>
+                <div><Link href={'/vendors'} className="hover:text-main-dark">Vendors {" > "}</Link></div>
+                {/* <div>Wedding Venues {" > "}</div>
                 <div>Wedding Venues Delhi NCR {" > "}</div>
-                <div>Wedding Venues Shahdara</div>
+                <div>Wedding Venues Shahdara</div> */}
             </div>
             <div className="md:flex gap-6">
                 <div className="md:w-3/5 mt-3">
@@ -238,9 +277,11 @@ const VendorDestopMain: React.FC = () => {
                     <Link href={'/'} className="px-5 py-0.5 border-2 rounded-full border-main-dark text-main-dark hover:bg-main-dark hover:text-white">View More</Link>
                 </div>
                 <div className="p-4 border grid grid-cols-1 md:grid-cols-3 border-gray-200 font-light pb-6 gap-6">
-                    <VendorDisplayCard />
-                    <VendorDisplayCard />
-                    <VendorDisplayCard />
+                    {photographerData.map((item, index) => {
+                        return (
+                            <VendorDisplayCard key={index} data={item} />
+                        )
+})}
                 </div>
             </div>
         </div>

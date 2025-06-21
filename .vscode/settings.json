@@ -19,7 +19,7 @@
         "next.config.ts": true,
         "tsconfig.json": true,
         "src/api": true,
-        "src/lib": true,
+        // "src/lib": true,
         "src/app/favicon.ico": true,
         "src/app/layout.tsx": true,
         // "src/app/page.tsx": true,
@@ -29,5 +29,9 @@
         // "src/ui/header": true,
         "src/ui/footer": true,
         "src/ui/search": true,
+        // "src/app/venue": true,
+        // "src/app/venues": true,
+        // "src/app/vendors": true,
+        // "public": true,
     }
 }

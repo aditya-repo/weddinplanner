@@ -1,3 +1,4 @@
+import { getVendorData } from "@/lib/getVendorData";
 import DesktopFilter from "@/ui/reusable/desktop-filter";
 import VendorDisplayCard from "@/ui/reusable/vendor-card";
 import VendorsLink from "@/ui/reusable/vendors-link";
@@ -53,6 +54,9 @@ const filterType = [
 const VendorList: React.FC = async () => {
   const isMobile = await isMobileDevice();
 
+  const vendorData = await getVendorData('venues');
+  const count = await vendorData.length
+
   return (
     <div className="pb-10">
       <div className="desktop-filter bg-white">
@@ -65,22 +69,18 @@ const VendorList: React.FC = async () => {
           <div className="header px-4">
             <div className="text-gray-400  text-xs md:text-sm flex gap-2 pb-3 pt-5">
               <p><Link href={'/'} className="hover:text-main-dark">Home </Link></p><span>{">"}</span>
-              <p><Link href={'/vendors'} className="hover:text-main-dark">Vendors </Link></p><span>{">"}</span>
               <p><Link href={'/vendors'} className="hover:text-main-dark">Wedding Venues </Link></p>
             </div>
             {!isMobile ? (
-              <DesktopHeader />) : (
-              <MobileHeader />
+              <DesktopHeader count={count} />) : (
+              <MobileHeader count={count} />
             )}
           </div>
           <div className="data-display pb-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <VendorDisplayCard />
-                <VendorDisplayCard />
-                <VendorDisplayCard />
-                <VendorDisplayCard />
-                <VendorDisplayCard />
-                <VendorDisplayCard />
+              {vendorData.map((vendor, index) => (
+                <VendorDisplayCard key={index} data={vendor} />
+              ))}
             </div>
           </div>
           <div className="page-navigation mt-10">
@@ -104,7 +104,7 @@ const VendorList: React.FC = async () => {
                 <p className="text-main-dark">8</p>
               </div>
               <div className="border border-gray-200 shadow h-2 w-2 md:h-4 md:w-4 flex items-center justify-center px-5 py-5 text-center">
-              <FontAwesomeIcon icon={faAngleRight} />
+                <FontAwesomeIcon icon={faAngleRight} />
               </div>
             </div>
           </div>
@@ -120,12 +120,12 @@ const VendorList: React.FC = async () => {
 export default VendorList;
 
 
-const DesktopHeader: React.FC = () => {
+const DesktopHeader: React.FC<{count: number}> = ({count}) => {
   return (
     <div className="flex  justify-between items-center pt-2 pb-4">
       <div className="text-gray-700 mb-2">
         <h2 className="text-2xl">Wedding Venues in Patna</h2>
-        <p className="text-sm text-gray-600">Showing <span className="text-gray-800"><strong>505 results</strong></span> as per your search criteria</p>
+        <p className="text-sm text-gray-600">Showing <span className="text-gray-800"><strong>{count} results</strong></span> as per your search criteria</p>
       </div>
       <div className="flex gap-4 mb-2">
         <div className="flex items-center shadow-sm rounded-lg">
@@ -141,14 +141,14 @@ const DesktopHeader: React.FC = () => {
   )
 }
 
-const MobileHeader: React.FC = () => {
+const MobileHeader: React.FC<{count: number}> = ({count}) => {
   return (
     <div className="flex-col full  justify-between items-center">
       <div className="text-gray-700 mb-2">
         <h2 className="text-xl mb-2">Wedding Venues in Patna</h2>
         <div className="flex justify-between items-center">
-        <p className="text-sm text-gray-600"><span className="text-gray-800"><strong>505 results found</strong></span></p>
-        <div className="text-sm border-2 border-main-darker shadow rounded-lg py-1 px-2 bg-main-dark text-white flex items-center"><div>Change Category</div> <FontAwesomeIcon icon={faAngleDown} className="pl-1 text-sm w-4"/></div>
+          <p className="text-sm text-gray-600"><span className="text-gray-800"><strong>{count} results found</strong></span></p>
+          <div className="text-sm border-2 border-main-darker shadow rounded-lg py-1 px-2 bg-main-dark text-white flex items-center"><div>Change Category</div> <FontAwesomeIcon icon={faAngleDown} className="pl-1 text-sm w-4" /></div>
         </div>
       </div>
       <div className="flex flex-grow w-full gap-4 mb-2 mt-3">
@@ -162,17 +162,17 @@ const MobileHeader: React.FC = () => {
         </div>
 
       </div>
-        <div className="flex gap-2 flex-wrap py-2 mb-2">
-          <div className="text-sm border-2 border-gray-600 shadow rounded-full  py-1.5 px-4 bg-main-lighter text-gray-600 flex items-center">
-            <div><FontAwesomeIcon icon={faSort} className="pl-1 pr-2 text-sm w-4"/>Filter<FontAwesomeIcon icon={faAngleDown} className="pl-1 text-sm w-4"/></div>
-          </div>
-          <div className="text-sm border-2 border-gray-600 shadow rounded-full  py-1.5 px-4 bg-main-lighter text-gray-600 flex items-center">
-            <div>Sort <FontAwesomeIcon icon={faAngleDown} className="pl-1 text-sm w-4"/></div>
-          </div>
-          <div className="text-sm border-2 border-gray-600 shadow rounded-full  py-1.5 px-4 bg-main-lighter text-gray-600 flex items-center">
-            <div>Rated +4.5 <FontAwesomeIcon icon={faAngleDown} className="pl-1 text-sm w-4"/></div>
-          </div>
+      <div className="flex gap-2 flex-wrap py-2 mb-2">
+        <div className="text-sm border-2 border-gray-600 shadow rounded-full  py-1.5 px-4 bg-main-lighter text-gray-600 flex items-center">
+          <div><FontAwesomeIcon icon={faSort} className="pl-1 pr-2 text-sm w-4" />Filter<FontAwesomeIcon icon={faAngleDown} className="pl-1 text-sm w-4" /></div>
         </div>
+        <div className="text-sm border-2 border-gray-600 shadow rounded-full  py-1.5 px-4 bg-main-lighter text-gray-600 flex items-center">
+          <div>Sort <FontAwesomeIcon icon={faAngleDown} className="pl-1 text-sm w-4" /></div>
+        </div>
+        <div className="text-sm border-2 border-gray-600 shadow rounded-full  py-1.5 px-4 bg-main-lighter text-gray-600 flex items-center">
+          <div>Rated +4.5 <FontAwesomeIcon icon={faAngleDown} className="pl-1 text-sm w-4" /></div>
+        </div>
+      </div>
     </div>
   )
 }

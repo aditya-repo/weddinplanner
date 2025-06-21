@@ -1,28 +1,29 @@
+import { IVendorData } from "@/app/vendor/[type]/page";
 import isMobileDevice from "@/util/isMobileScreen";
 import { faCommentSms, faInfoCircle, faPhone, faStar } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Image from "next/image";
 import Link from "next/link";
 
-const VendorDisplayCard: React.FC = async () => {
+const VendorDisplayCard: React.FC<{data: IVendorData}> = async ({ data }) => {
+  
   const isMobile = await isMobileDevice()
   return (
     <div className="hover:shadow md:rounded-xl p-3 bg-white">
-
-      <Link href={'/vendors/1'}>
+      <Link href={`/vendor/${data.category}/1`}>
         <div className="image relative">
           <Image
-            src={"/vendor.webp"}
+            src={data.image}
             height={200}
             width={400}
             alt="Vendor Name"
-            className="rounded-lg w-full"
+            className="rounded-lg h-60 object-cover w-full"
           />
           <div className="absolute bottom-2 right-2 text-white text-xs bg-gray-300 rounded-sm py-0.5 px-1">
             <div className="text-gray-500 flex items-center">
               <div className="text-sm">
                 <FontAwesomeIcon icon={faStar} className="w-6 text-main-dark" />
-                <span>4.9</span>
+                <span>{data.rating}</span>
               </div>
               <span className="pl-2">5 {"(review)"}</span>
             </div>
@@ -32,24 +33,24 @@ const VendorDisplayCard: React.FC = async () => {
       <div className="info-panel">
         <Link href={'/vendors/1'}>
           <div className="flex justify-between items-center pt-2 text-gray-600 mb-1">
-            <h4 className="">Shehnai Farm</h4>
+            <h4 className="">{data.name}</h4>
             <div className="py-0.5 px-2 text-sm bg-gray-200">400-600 person</div>
           </div>
           <div className="flex justify-between items-center text-sm text-gray-400 mb-1">
-            <div>Ramkrishna Nagar</div>
-            <div>Marriage Lawn</div>
+            <div>{data.location}</div>
+            <div>{data.venueType}</div>
           </div>
         </Link>
 
         <div className="flex justify-between items-center text-sm text-gray-400">
           <div className="flex items-center gap-1">
             <div className="text-sm text-gray-500">Veg - </div>
-            <div className="text-lg text-gray-800">₹ 900</div>
+            <div className="text-lg text-gray-800">{data.vegPrice}</div>
             <div className="text-xs text-gray-400">{"(per plate)"}</div>
           </div>
           <div className="flex items-center gap-1">
             <div className="text-sm text-gray-500">Non Veg -</div>
-            <div className="text-lg text-gray-800">₹ 1100</div>
+            <div className="text-lg text-gray-800">{data.nonVegPrice}</div>
             <div className="text-xs text-gray-400">{"(per plate)"}</div>
           </div>
         </div>
@@ -76,14 +77,9 @@ const VendorDisplayCard: React.FC = async () => {
         </div>
       </div>}
       <details className="mt-3 text-gray-600">
-        <summary className="cursor-pointer text-main-dark">More about Shehnai Farm</summary>
+        <summary className="cursor-pointer text-main-dark">More about {data.name}</summary>
         <div className="text-sm mx-4 mt-1">
-          <p>Here are some cool features of this tab implementation:</p>
-          <ul>
-            <li>No JavaScript required</li>
-            <li>Works in most modern browsers</li>
-            <li>Simple and accessible</li>
-          </ul>
+          <p>{data.description}</p>
         </div>
       </details>
     </div>

@@ -35,27 +35,22 @@ export default async function Home() {
       </div>
       <div className="md:mx-auto ml-0  mt-5 max-w-[1300px]">
 
-
-
-        <div className="mt-5 px-4">
+        <div className="mt-5 px-4 mb-5">
           <h4 className="pl-1 text-lg text-main-dark font-semibold">Featured Vendors</h4>
           <Carousel desktop={3.5} mobile={1.5} initialSize={featurecount}>
-            <FeaturedVendor />
-            <FeaturedVendor />
-            <FeaturedVendor />
             <FeaturedVendor />
           </Carousel>
         </div>
 
-        <div className="px-4 my-5 ">
+        <div className="px-4 my-5">
           <div className="flex justify-between items-center mb-3">
-            <h4 className="text-lg text-main-dark font-semibold">Popular Searches</h4>
-            <Link className="text-main-dark" href={"nklsd"}>View all Categories <FontAwesomeIcon icon={faAngleRight} className="h-4" /></Link>
+            <h4 className="text-lg text-main-dark font-semibold">Vendor Categories</h4>
+            <Link className="text-main-dark" href={"/vendors"}>View all Categories <FontAwesomeIcon icon={faAngleRight} className="h-4" /></Link>
           </div>
           <VendorCatalog />
         </div>
 
-        <div className="px-4">
+        <div className="px-4 mb-8">
           <h4 className="text-lg  text-main-dark font-semibold">Popular Venue Searches</h4>
           <Carousel desktop={2.6} mobile={1.1} initialSize={venuecount} >
             <PopVenue />
@@ -66,14 +61,14 @@ export default async function Home() {
           </Carousel>
         </div>
 
-        <div className="px-4 my-5 ">
+        <div className="px-4 mb-8">
           <div className="flex justify-between items-center mb-3">
             <h4 className="text-lg text-main-dark font-semibold">Wedding Planning for Bride</h4>
           </div>
           <BrideCard />
         </div>
 
-        <div className="px-4 my-5 ">
+        <div className="px-4 mb-8">
           <div className="flex justify-between items-center mb-3">
             <h4 className="text-lg text-main-dark font-semibold">Wedding Planning for Groom</h4>
           </div>
@@ -85,10 +80,6 @@ export default async function Home() {
           <h4 className="text-lg text-main-dark font-semibold">Popular Searches</h4>
           <Carousel desktop={4.3} mobile={1.6} initialSize={popcount}>
             <PopularSearch />
-            <PopularSearch />
-            <PopularSearch />
-            <PopularSearch />
-            <PopularSearch />
           </Carousel>
         </div>
 
@@ -97,8 +88,6 @@ export default async function Home() {
         <div className="mt-5 mb-20 px-4">
           <h4 className="text-lg text-main-dark font-semibold">Latest Blogs</h4>
           <Carousel desktop={3} mobile={1.2} initialSize={blogcount}>
-            <LatestBlog />
-            <LatestBlog />
             <LatestBlog />
           </Carousel>
         </div>

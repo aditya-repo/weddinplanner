@@ -1,18 +1,25 @@
+import { IPhotographerData, IVenueData } from "@/app/vendors/page"
 import Image from "next/image"
 import Link from "next/link"
 
-const PhotographerSearch : React.FC = ()=>{
+const PhotographerSearch : React.FC<{photographers: IPhotographerData[]}> = ({ photographers })=>{
     return(
-        <div className="shadow my-2 rounded-lg flex flex-col mt-3">
-            <div className=" h-50 w-full"><Image src={"/blog.avif"} alt="Delhi Card" width={400} height={200} className="rounded-lg w-full" /></div>
-            <div className="ps-3 py-1.5 pt-1">
-                <Link href={'/jkd'} className=" text-left">
-                    <div className="text-lg text-gray-700">Govind Garden</div>
-                    <h5 className="text-xs text-gray-400"><span>Patliputra Colony , New Delhi </span></h5>
-                    <h4 className="text-xl text-main-dark mt-1">10,000-20,000</h4>
-                </Link>
-            </div>
-        </div>
+        <>
+        {photographers.map((vendor, index) => {
+            return (
+                <div className="shadow my-2 rounded-lg flex flex-col mt-3">
+                    <div className=""><Image src={vendor.image} alt="Delhi Card" width={400} height={200} className="rounded-lg h-50 w-full" style={{ objectFit: "cover" }} /></div>
+                    <div className="ps-3 py-1.5 pt-1">
+                        <Link href={'/jkd'} className=" text-left">
+                            <div className="text-lg text-gray-700">{vendor.name}</div>
+                            <h5 className="text-xs text-gray-400"><span>{vendor.location}</span></h5>
+                            <h4 className="text-xl text-main-dark mt-1">{vendor.priceRange}</h4>
+                        </Link>
+                    </div>
+                </div>
+            )
+        })}
+        </>
     )
 }
 

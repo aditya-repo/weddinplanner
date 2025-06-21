@@ -1,10 +1,11 @@
 import Link from "next/link";
+import Image from "next/image";
 
 const category = [
-  { name: "Sherwani or Suits", link: "/venues", color: "#f6b896" },
-  { name: "Salons for Men", link: "/photographers", color: "#d4bbd0" },
-  { name: "Horses on Hire", link: "/bridal-makeup", color: "#e5d3bd" },
-  { name: "Bachelor Parties ", link: "/vendors", color: "#dfb2ad" },
+  { name: "Sherwani or Suits", link: "/venues", color: "#f6b896", imgSrc: "/groom-suit.webp", imgAlt: "Sherwani or Suits" },
+  { name: "Salons for Men", link: "/photographers", color: "#d4bbd0", imgSrc: "/groom-salon.avif", imgAlt: "Salons for Men" },
+  { name: "Horses on Hire", link: "/bridal-makeup", color: "#e5d3bd", imgSrc: "/groom-horse.webp", imgAlt: "Horses on Hire" },
+  { name: "Bachelor Parties ", link: "/vendors", color: "#dfb2ad", imgSrc: "/groom-treat.avif", imgAlt: "Bachelor Parties" },
 ];
 
 const GroomCard: React.FC = () => {
@@ -14,9 +15,9 @@ const GroomCard: React.FC = () => {
         <div
           key={item.name} className=" flex flex-col items-center justify-center mb-3" >
           <div
-            className="border border-gray-200 shadow h-40 w-40 md:h-60 md:w-60 px-5 py-5 text-center"
-            style={{ backgroundColor: item.color }}
+            className="h-40 w-40 md:h-60 md:w-60 text-center"
           >
+            <Image src={item.imgSrc} alt={item.imgAlt} width={400} height={200} className="rounded-lg shadow-lg" />
           </div>
 
             <Link href={item.link} className="text-gray-700 md:text-lg text-xs mt-2.5 flex justify-center font-semibold">
