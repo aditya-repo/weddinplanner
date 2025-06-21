@@ -51,9 +51,6 @@ const filterType = [
   }
 ]
 
-interface Props {
-  params: { type: string };
-}
 
 export interface IVendorData {
   rating: number;            
