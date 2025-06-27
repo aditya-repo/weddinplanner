@@ -18,6 +18,7 @@
         "next-env.d.ts": true,
         "next.config.ts": true,
         "tsconfig.json": true,
+        ".gitignore": true,
         "src/api": true,
         // "src/lib": true,
         "src/app/favicon.ico": true,

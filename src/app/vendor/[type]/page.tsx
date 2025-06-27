@@ -64,6 +64,7 @@ export interface IVendorData {
   imageAlt: string;  
   category: string
 }
+
 type VendorPageProps = {
   params: Promise<{ type: string }>;
 };

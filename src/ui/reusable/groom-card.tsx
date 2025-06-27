@@ -12,18 +12,19 @@ const GroomCard: React.FC = () => {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
       {category.map((item) => (
-        <div
-          key={item.name} className=" flex flex-col items-center justify-center mb-3" >
+        <Link href={item.link} key={item.name}  >
+        <div className=" flex flex-col items-center justify-center mb-3" >
           <div
             className="h-40 w-40 md:h-60 md:w-60 text-center"
           >
             <Image src={item.imgSrc} alt={item.imgAlt} width={400} height={200} className="rounded-lg shadow-lg" />
           </div>
 
-            <Link href={item.link} className="text-gray-700 md:text-lg text-xs mt-2.5 flex justify-center font-semibold">
+            <div className="text-gray-700 md:text-lg text-xs mt-2.5 flex justify-center font-semibold">
               <h4>{item.name}</h4>
-            </Link>
+            </div>
         </div>
+        </Link>
       ))}
     </div>
   );
