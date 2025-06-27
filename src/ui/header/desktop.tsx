@@ -2,7 +2,7 @@ import { faCloudDownload, faFileText } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Navbar from "./_desktop_nav";
 import DesktopCities from "./_desktop_cities";
-import SearchVendor from "./search_vendor";
+// import SearchVendor from "./search_vendor";
 import Link from "next/link";
 
 const DesktopView: React.FC = () => {
@@ -39,8 +39,8 @@ const DesktopView: React.FC = () => {
           </Link>
           <Navbar />
         </div>
-        <div className="flex items-center gap-8">
-          <SearchVendor />
+        <div className="flex items-center gap-4 md:gap-8">
+          {/* <SearchVendor /> */}
           <div className="bg-main-darker flex py-1 rounded-full md:px-10">
             Login
           </div>
