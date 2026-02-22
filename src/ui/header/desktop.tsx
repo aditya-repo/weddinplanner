@@ -3,6 +3,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Navbar from "./_desktop_nav";
 import DesktopCities from "./_desktop_cities";
 import BlogMegamenu from "./blog-megamenu";
+import VenuesMegamenu from "./venues-megamenu";
+import WeddingCultureMegamenu from "./wedding-culture-megamenu";
+import EInvitesMegamenu from "./e-invites-megamenu";
 // import SearchVendor from "./search_vendor";
 import Link from "next/link";
 
@@ -38,7 +41,7 @@ const DesktopView: React.FC = () => {
               Weddinplanner.com
             </div>
           </Link>
-          <Navbar blogMegamenu={<BlogMegamenu />} />
+          <Navbar blogMegamenu={<BlogMegamenu />} venuesMegamenu={<VenuesMegamenu />} weddingCultureMegamenu={<WeddingCultureMegamenu />} eInvitesMegamenu={<EInvitesMegamenu />} />
         </div>
         <div className="flex items-center gap-4 md:gap-8">
           {/* <SearchVendor /> */}

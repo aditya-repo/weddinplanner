@@ -37,14 +37,16 @@ export default async function Home() {
   return (
     <div>
       <div className="relative">
-        <Image
-          src="/bg-hero.webp"
-          alt="banner"
-          className="w-full md:h-[500px] h-[360px]  object-cover"
-          width={1920}
-          height={1080}
-        />
-        <div className="absolute left-0 bottom-1/6 md:bottom-1/5 flex items-center justify-center w-full">
+        <div className="w-full md:h-[500px] h-[360px] relative overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.08)]">
+          <Image
+            src="/bg-hero.webp"
+            alt="banner"
+            className="w-full h-full object-cover"
+            width={1920}
+            height={1080}
+          />
+        </div>
+        <div className="absolute inset-0 flex items-center justify-center w-full pt-12 pb-4">
           <SearchBarDesktop />
         </div>
       </div>

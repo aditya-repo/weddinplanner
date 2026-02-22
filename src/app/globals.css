@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #E0D6CC;
+  --background: #F8F2EC;
   --foreground: #4A1C40;
 }
 
@@ -19,13 +19,13 @@
   --color-main-darker: #3d1635;
   --color-main-dark: #4A1C40;
   --color-main-light: #F8E8DC;
-  --color-main-lighter: #E0D6CC;
+  --color-main-lighter: #F8F2EC;
   --color-accent: #D6336C;
 }
 
 html,
 body {
-  background-color: #E0D6CC !important; /* Ivory (soft darker) - ensure theme shows over Tailwind base */
+  background-color: #F8F2EC !important; /* Ivory white - bright background */
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
