@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {  Roboto } from "next/font/google";
 import "./globals.css";
+import "../style/article-content.css";
 import Navigation from "@/ui/header/navigation";
 import Footer from "@/ui/footer/main";
 
@@ -21,8 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={roboto.className}>
-      <body
-      >
+      <body className="bg-main-lighter min-h-screen">
         <Navigation />
         {children}
         <Footer />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, ReactNode } from "react";
 import Link from "next/link";
 
 // Define interface for props
@@ -76,7 +76,7 @@ const menuItems: { name: string; link: string; props?: MenuItemProps[] }[] = [
   },
   {
     name: "Blogs",
-    link: "#",
+    link: "blog",
   },
   {
     name: "E-invites",
@@ -84,7 +84,11 @@ const menuItems: { name: string; link: string; props?: MenuItemProps[] }[] = [
   },
 ];
 
-const Navbar = () => {
+interface NavbarProps {
+  blogMegamenu?: ReactNode;
+}
+
+const Navbar = ({ blogMegamenu }: NavbarProps) => {
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
 
@@ -104,7 +108,11 @@ const Navbar = () => {
 
             {hoveredItem === item.name && (
               <div className="absolute left-0 top-full z-100">
-                <NavbarBoard data={item.props} />
+                {item.name === "Blogs" && blogMegamenu ? (
+                  blogMegamenu
+                ) : (
+                  <NavbarBoard data={item.props} />
+                )}
               </div>
             )}
           </li>

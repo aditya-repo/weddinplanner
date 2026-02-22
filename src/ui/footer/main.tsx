@@ -19,7 +19,7 @@ const menuCategories = [
     {
         category: "Inspiration & Blogs",
         items: [
-            { title: "Wedding Blog", href: "/wedding-blog" },
+            { title: "Wedding Blog", href: "/blog" },
             { title: "Wedding Inspiration Gallery", href: "/wedding-inspiration-gallery" },
             { title: "Real Wedding", href: "/real-wedding" },
             { title: "Submit Wedding", href: "/submit-wedding" },

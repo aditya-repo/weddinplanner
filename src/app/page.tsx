@@ -13,17 +13,46 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Image from "next/image";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
+const SITE_API_BASE =
+  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
+
+async function getLatestArticles() {
+  try {
+    const response = await fetch(
+      `${SITE_API_BASE}/api/articles?published=true`,
+      {
+        next: { revalidate: 3600, tags: ["blog-articles"] },
+      },
+    );
+
+    if (!response.ok) return [];
+
+    const contentType = response.headers.get("content-type");
+    if (!contentType || !contentType.includes("application/json")) return [];
+
+    const data = await response.json();
+    const articles = data.articles || [];
+    return articles.slice(0, 4);
+  } catch (error) {
+    console.error("[getLatestArticles] Error fetching latest articles:", error);
+    return [];
+  }
+}
+
 export default async function Home() {
   const isMobile = isMobileDevice();
-  const venuecount = await isMobile ? 1.1 : 2.6
-  const popcount = await isMobile ? 2.2 : 4.3
-  const featurecount = await isMobile ? 1.2 : 3.2
-  const blogcount = await isMobile ? 1.2 : 3.2
+  const venuecount = (await isMobile) ? 1.1 : 2.6;
+  const popcount = (await isMobile) ? 2.2 : 4.3;
+  const featurecount = (await isMobile) ? 1.2 : 3.2;
+  const blogcount = (await isMobile) ? 1.2 : 3.2;
+  const latestArticles = await getLatestArticles();
   return (
     <div>
       <div className="relative">
         <Image
-          src="/delhi_bg.webp"
+          src="/bg-hero.webp"
           alt="banner"
           className="w-full md:h-[500px] h-[360px]  object-cover"
           width={1920}
@@ -34,9 +63,10 @@ export default async function Home() {
         </div>
       </div>
       <div className="md:mx-auto ml-0  mt-5 max-w-[1300px]">
-
         <div className="mt-5 px-4 mb-5">
-          <h4 className="pl-1 text-lg text-main-dark font-semibold">Featured Vendors</h4>
+          <h4 className="pl-1 text-lg text-main-dark font-semibold">
+            Featured Vendors
+          </h4>
           <Carousel desktop={3.5} mobile={1.5} initialSize={featurecount}>
             <FeaturedVendor />
           </Carousel>
@@ -44,15 +74,22 @@ export default async function Home() {
 
         <div className="px-4 my-5">
           <div className="flex justify-between items-center mb-3">
-            <h4 className="text-lg text-main-dark font-semibold">Vendor Categories</h4>
-            <Link className="text-main-dark" href={"/vendors"}>View all Categories <FontAwesomeIcon icon={faAngleRight} className="h-4" /></Link>
+            <h4 className="text-lg text-main-dark font-semibold">
+              Vendor Categories
+            </h4>
+            <Link className="text-main-dark" href={"/vendors"}>
+              View all Categories{" "}
+              <FontAwesomeIcon icon={faAngleRight} className="h-4" />
+            </Link>
           </div>
           <VendorCatalog />
         </div>
 
         <div className="px-4 mb-8">
-          <h4 className="text-lg  text-main-dark font-semibold">Popular Venue Searches</h4>
-          <Carousel desktop={2.6} mobile={1.1} initialSize={venuecount} >
+          <h4 className="text-lg  text-main-dark font-semibold">
+            Popular Venue Searches
+          </h4>
+          <Carousel desktop={2.6} mobile={1.1} initialSize={venuecount}>
             <PopVenue />
             <PopVenue />
             <PopVenue />
@@ -63,33 +100,42 @@ export default async function Home() {
 
         <div className="px-4 mb-8">
           <div className="flex justify-between items-center mb-3">
-            <h4 className="text-lg text-main-dark font-semibold">Wedding Planning for Bride</h4>
+            <h4 className="text-lg text-main-dark font-semibold">
+              Wedding Planning for Bride
+            </h4>
           </div>
           <BrideCard />
         </div>
 
         <div className="px-4 mb-8">
           <div className="flex justify-between items-center mb-3">
-            <h4 className="text-lg text-main-dark font-semibold">Wedding Planning for Groom</h4>
+            <h4 className="text-lg text-main-dark font-semibold">
+              Wedding Planning for Groom
+            </h4>
           </div>
           <GroomCard />
         </div>
 
-
         <div className="mt-5 px-4">
-          <h4 className="text-lg text-main-dark font-semibold">Popular Searches</h4>
+          <h4 className="text-lg text-main-dark font-semibold">
+            Popular Searches
+          </h4>
           <Carousel desktop={4.3} mobile={1.6} initialSize={popcount}>
             <PopularSearch />
           </Carousel>
         </div>
 
-
-
         <div className="mt-5 mb-20 px-4">
           <h4 className="text-lg text-main-dark font-semibold">Latest Blogs</h4>
-          <Carousel desktop={3} mobile={1.2} initialSize={blogcount}>
-            <LatestBlog />
-          </Carousel>
+          {latestArticles.length > 0 ? (
+            <Carousel desktop={3} mobile={1.2} initialSize={blogcount}>
+              <LatestBlog articles={latestArticles} />
+            </Carousel>
+          ) : (
+            <div className="text-gray-500 text-sm py-4">
+              No blog articles available yet.
+            </div>
+          )}
         </div>
       </div>
     </div>

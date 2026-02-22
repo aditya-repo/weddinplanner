@@ -44,7 +44,7 @@ const PopularSearch: React.FC = () => {
     return (
         <>
         {popSearch.map((item, index) => (
-            <div key={index} className="shadow my-2 md:p-1">
+            <div key={index} className="shadow my-2 md:p-1 bg-gray-100">
                 <div><Image src={item.imgSrc} alt="Delhi Card" width={400} height={200} className=" h-50" style={{ objectFit: "cover" }} /></div>
                 <div className="pt-2 pb-3"> <Link href={item.link} className="text-main-dark text-left ps-3 text-sm">{item.name}</Link></div>
             </div>

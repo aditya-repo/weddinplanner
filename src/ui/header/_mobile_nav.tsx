@@ -199,11 +199,44 @@ const sidebarMenu = [
 
 const MobileNavBar: React.FC = () => {
   return (
-    <div className="bg-white text-gray-600 peer-checked/menu:block z-100  overflow-y-auto">
+    <div className="bg-white text-gray-600 text-sm peer-checked/menu:block z-100 overflow-y-auto">
       <div className="flex gap-2 py-4 px-6 items-center border-b border-gray-200">
         <div className="w-8 h-8 bg-gray-400 rounded-full"></div>
         <div className="font-semibold">Signup / Signin</div>
       </div>
+
+      <div className="pt-2 pb-2 px-6">
+        <div className="font-semibold">Wedding Categories</div>
+      </div>
+
+      {sidebarMenu.map((menu, index) => (
+        <details className="group" key={index}>
+          <summary className="flex justify-between items-center py-2 px-4 cursor-pointer list-none">
+            <div className="flex gap-2 items-center">
+              <div className="w-8 h-8 flex items-center justify-center">
+                <FontAwesomeIcon icon={menu.icon} className="w-5" />
+              </div>
+              <div className="font-semibold">{menu.title}</div>
+            </div>
+            <FontAwesomeIcon
+              icon={faAngleDown}
+              className="w-4 transition-transform duration-200 group-open:rotate-180"
+            />
+          </summary>
+
+          <div className="pl-14 space-y-2 border-l border-gray-300">
+            {menu.children.map((child, childIndex) => (
+              <Link
+                key={childIndex}
+                href={child.link}
+                className="block cursor-pointer hover:text-gray-900 py-0.5"
+              >
+                {child.name}
+              </Link>
+            ))}
+          </div>
+        </details>
+      ))}
 
       <div className="pt-2 pb-2 px-6">
         <div className="font-semibold text-main-dark">Trends & Styles</div>
@@ -214,40 +247,11 @@ const MobileNavBar: React.FC = () => {
       <div className="pt-2 pb-2 px-6">
         <div className="font-semibold text-main-dark">Wedding Top Collection</div>
       </div>
-      <div className="pt-2 pb-2 px-6">
-        <div className="font-semibold">Wedding Categories</div>
-      </div>
 
-      {sidebarMenu.map((menu, index) => (
-        <details className="group" key={index}>
-          <summary className="flex justify-between items-center py-2 px-4 cursor-pointer list-none">
-            <div className="flex gap-2 items-center">
-              <div className="w-8 h-8 flex items-center justify-center">
-                <FontAwesomeIcon icon={menu.icon} className="w-6" />
-              </div>
-              <div className="font-semibold">{menu.title}</div>
-            </div>
-            <FontAwesomeIcon
-              icon={faAngleDown}
-              className="w-4 transition-transform duration-200 group-open:rotate-180"
-            />
-          </summary>
-
-          <div className="pl-14 space-y-3 border-l border-gray-300">
-            {menu.children.map((child, childIndex) => (
-              <Link
-                key={childIndex}
-                href={child.link}
-                className="block cursor-pointer hover:text-gray-900"
-              >
-                {child.name}
-              </Link>
-            ))}
-          </div>
-        </details>
-      ))}
       <div className="pt-3 pb-2 px-6">
-        <div className="font-semibold text-main-dark">Blogs</div>
+        <Link href="/blog" className="font-semibold text-main-dark block">
+          Blogs
+        </Link>
       </div>
     </div>
   );

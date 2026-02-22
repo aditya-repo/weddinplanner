@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #171717;
-  --foreground: #ffffff;
+  --background: #E0D6CC;
+  --foreground: #4A1C40;
 }
 
 @layer components {
@@ -15,29 +15,17 @@
 }
 
 @theme {
-  --color-main-darker: #245b54;
-  --color-main-dark: #3a9286;
-  --color-main-light: #a4dad4;
-  --color-main-lighter: #dbf0ee;
+  /* Palette: Blush Pink #F8E8DC, Deep Plum #4A1C40, Ivory #F8F2EC, Accent #D6336C */
+  --color-main-darker: #3d1635;
+  --color-main-dark: #4A1C40;
+  --color-main-light: #F8E8DC;
+  --color-main-lighter: #E0D6CC;
+  --color-accent: #D6336C;
 }
 
-/*
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
+  background-color: #E0D6CC !important; /* Ivory (soft darker) - ensure theme shows over Tailwind base */
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
-} */
+}

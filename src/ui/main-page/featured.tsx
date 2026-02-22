@@ -60,7 +60,7 @@ const FeaturedVendor: React.FC = () => {
     <>
       {featvendor.map((item, index) => (
         <Link key={index} href={item.link}>
-          <div className="shadow my-2 border border-gray-200 rounded-lg flex flex-col md:p-1">
+          <div className="shadow my-2 border border-gray-200 rounded-lg flex flex-col md:p-1 bg-gray-100">
             <div className=""><Image src={item.imgSrc} alt="Delhi Card" width={400} height={100} className="rounded-lg p-1" style={{ objectFit: "contain" }} /></div>
             <div className="ps-3 py-1.5 pt-1">
               <div className=" text-left">

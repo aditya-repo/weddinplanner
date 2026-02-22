@@ -27,7 +27,7 @@ const MobileView: React.FC = () => {
           </div>
 
           <Link href={"/"}>
-            <h2 className="text-xl py-1">Wedding Planner</h2>
+            <h2 className="text-xl py-1 font-[cursive]">Weddinplanner.com</h2>
           </Link>
         </div>
 
