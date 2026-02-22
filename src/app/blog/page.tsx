@@ -1,57 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
-
-const SITE_API_BASE =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
+import { getArticles } from "@/lib/articles";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 3600; // Revalidate every hour
 
 export default async function BlogPage() {
   try {
-    const response = await fetch(
-      `${SITE_API_BASE}/api/articles?published=true&seo=true`,
-      {
-        next: {
-          revalidate: 3600,
-          tags: ["blog-articles"],
-        },
-      },
-    );
-
-    if (!response.ok) {
-      console.error(
-        `API response not ok: ${response.status} ${response.statusText}`,
-      );
-      return (
-        <div className="md:mx-auto ml-0 mt-5 max-w-[1300px] px-4 py-4 pb-16">
-          <h1 className="text-4xl font-serif font-normal mb-8 text-main-dark">
-            Wedding Blogs
-          </h1>
-          <div className="text-gray-600">
-            Failed to load articles. Please try again later.
-          </div>
-        </div>
-      );
-    }
-
-    const contentType = response.headers.get("content-type");
-    if (!contentType || !contentType.includes("application/json")) {
-      console.error("API response is not JSON. Content-Type:", contentType);
-      return (
-        <div className="md:mx-auto ml-0 mt-5 max-w-[1300px] px-4 py-4 pb-16">
-          <h1 className="text-4xl font-serif font-normal mb-8 text-main-dark">
-            Wedding Blogs
-          </h1>
-          <div className="text-gray-600">
-            Invalid response from API. Please try again later.
-          </div>
-        </div>
-      );
-    }
-
-    const data = await response.json();
-    const articles = data.articles || [];
+    const articlesFromDb = await getArticles(true);
+    // Shape expected by template: list of { article }
+    const articles = articlesFromDb.map((article) => ({ article }));
 
     return (
       <div className="md:mx-auto ml-0 mt-5 max-w-[1300px] px-4 py-4 pb-16">

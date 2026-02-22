@@ -15,25 +15,11 @@ import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
-const SITE_API_BASE =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
+import { getArticles } from "@/lib/articles";
 
 async function getLatestArticles() {
   try {
-    const response = await fetch(
-      `${SITE_API_BASE}/api/articles?published=true`,
-      {
-        next: { revalidate: 3600, tags: ["blog-articles"] },
-      },
-    );
-
-    if (!response.ok) return [];
-
-    const contentType = response.headers.get("content-type");
-    if (!contentType || !contentType.includes("application/json")) return [];
-
-    const data = await response.json();
-    const articles = data.articles || [];
+    const articles = await getArticles(true);
     return articles.slice(0, 4);
   } catch (error) {
     console.error("[getLatestArticles] Error fetching latest articles:", error);

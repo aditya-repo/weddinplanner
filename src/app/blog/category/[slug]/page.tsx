@@ -2,22 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Pagination from "@/ui/reusable/pagination";
 import { Metadata } from "next";
-
-type CategoryArticleResponse = {
-  id: string;
-  title: string;
-  slug: string;
-  description: string;
-  excerpt: string;
-  coverImage: string;
-  coverImageAlt: string;
-  readingTime: number;
-  createdAt: string;
-  author?: {
-    name: string;
-  };
-  url: string;
-};
+import { getCategoryBySlug, getCategoryPageData, type CategoryPageArticle } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
@@ -26,42 +11,14 @@ type Props = {
   searchParams: Promise<{ page?: string }>;
 };
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
-
-async function getCategoryData(slug: string, page: number = 1) {
-  try {
-    const response = await fetch(
-      `${BASE_URL}/api/categories/${slug}?page=${page}&limit=10`,
-      {
-        next: { revalidate: 60, tags: [`category-${slug}`] },
-      },
-    );
-
-    if (!response.ok) {
-      if (response.status === 404) {
-        return null;
-      }
-      throw new Error("Failed to fetch category data");
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error("Error fetching category data:", error);
-    return null;
-  }
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const data = await getCategoryData(slug);
+  const category = await getCategoryBySlug(slug);
 
-  if (!data || !data.category) {
-    return {
-      title: "Category Not Found",
-    };
+  if (!category) {
+    return { title: "Category Not Found" };
   }
 
-  const category = data.category;
   const categoryName = category.name;
 
   return {
@@ -94,9 +51,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const { page } = await searchParams;
-  const currentPage = parseInt(page || "1", 10);
+  const currentPage = Math.max(1, parseInt(page || "1", 10));
 
-  const data = await getCategoryData(slug, currentPage);
+  const data = await getCategoryPageData(slug, currentPage, 10);
 
   if (!data || !data.category) {
     return (
@@ -190,7 +147,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               {/* Main content: two cards per row */}
               <div className="flex-1 min-w-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {articles.map((article: CategoryArticleResponse) => (
+                  {articles.map((article: CategoryPageArticle) => (
                     <article key={article.id} className="space-y-4 font-serif mb-6">
                       <Link href={article.url}>
                         <div className="relative w-full h-[300px] rounded-lg overflow-hidden">

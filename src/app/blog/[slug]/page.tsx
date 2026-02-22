@@ -3,68 +3,64 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import Image from "next/image";
 import Link from "next/link";
-
-const SITE_API_BASE =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
+import { getArticleBySlug } from "@/lib/articles";
+import {
+  generateCanonicalUrl,
+  generateOpenGraphData,
+  generateTwitterCardData,
+  generateStructuredData,
+} from "@/lib/seo-utils";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-// Generate metadata for SEO
+const baseUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
+
+// Generate metadata for SEO (uses DB directly, no fetch)
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const article = await getArticleBySlug(slug);
+  if (!article || !article.published) return { title: "Article Not Found" };
 
-  try {
-    const response = await fetch(
-      `${SITE_API_BASE}/api/articles/by-slug/${slug}`,
-      {
-        next: { revalidate: 3600, tags: [`article-${slug}`] },
-      },
-    );
+  const siteUrl = baseUrl();
+  const seo = {
+    title: article.seoTitle || article.title,
+    description: article.seoDescription || article.excerpt || article.description,
+    keywords: article.keywords ?? [],
+    canonicalUrl: generateCanonicalUrl(article.slug, siteUrl),
+    metaRobots: article.metaRobots ?? "index, follow",
+  };
+  const openGraph = generateOpenGraphData(article, siteUrl);
+  const twitter = generateTwitterCardData(article, siteUrl);
 
-    if (!response.ok) return { title: "Article Not Found" };
-
-    const contentType = response.headers.get("content-type");
-    if (!contentType || !contentType.includes("application/json"))
-      return { title: "Article" };
-
-    const { seo, openGraph, twitter } = await response.json();
-
-    return {
-      title: seo.title,
-      description: seo.description,
-      keywords: seo.keywords,
-      alternates: {
-        canonical: seo.canonicalUrl,
-      },
-      robots: seo.metaRobots,
-      openGraph: {
-        title: openGraph.title,
-        description: openGraph.description,
-        url: openGraph.url,
-        type: "article",
-        images: openGraph.image ? [{ url: openGraph.image }] : undefined,
-        publishedTime: openGraph.publishedTime,
-        modifiedTime: openGraph.modifiedTime,
-        authors: openGraph.author ? [openGraph.author] : undefined,
-        siteName: openGraph.siteName,
-      },
-      twitter: {
-        card: twitter.card as "summary_large_image",
-        title: twitter.title,
-        description: twitter.description,
-        images: twitter.image ? [twitter.image] : undefined,
-        creator: twitter.creator,
-      },
-    };
-  } catch {
-    // API may be unavailable during build
-    return { title: "Article" };
-  }
+  return {
+    title: seo.title,
+    description: seo.description,
+    keywords: seo.keywords,
+    alternates: { canonical: seo.canonicalUrl },
+    robots: seo.metaRobots,
+    openGraph: {
+      title: openGraph.title,
+      description: openGraph.description,
+      url: openGraph.url,
+      type: "article",
+      images: openGraph.image ? [{ url: openGraph.image }] : undefined,
+      publishedTime: openGraph.publishedTime,
+      modifiedTime: openGraph.modifiedTime,
+      authors: openGraph.author ? [openGraph.author] : undefined,
+      siteName: openGraph.siteName,
+    },
+    twitter: {
+      card: twitter.card as "summary_large_image",
+      title: twitter.title,
+      description: twitter.description,
+      images: twitter.image ? [twitter.image] : undefined,
+      creator: twitter.creator,
+    },
+  };
 }
 
-// Avoid build-time fetch when API is unavailable (ECONNREFUSED)
 export const dynamic = "force-dynamic";
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -73,28 +69,11 @@ export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
 
   try {
-    const response = await fetch(
-      `${SITE_API_BASE}/api/articles/by-slug/${slug}`,
-      {
-        next: {
-          revalidate: 3600,
-          tags: [`article-${slug}`],
-        },
-      },
-    );
+    const article = await getArticleBySlug(slug);
+    if (!article || !article.published) notFound();
 
-    if (!response.ok) {
-      console.error(`Failed to fetch article: ${response.status}`);
-      notFound();
-    }
-
-    const contentType = response.headers.get("content-type");
-    if (!contentType || !contentType.includes("application/json")) {
-      console.error("API response is not JSON for article content");
-      notFound();
-    }
-
-    const { article, structuredData } = await response.json();
+    const siteUrl = baseUrl();
+    const structuredData = generateStructuredData(article, siteUrl);
 
     return (
       <>
@@ -192,7 +171,6 @@ export default async function BlogPostPage({ params }: Props) {
       </>
     );
   } catch (error) {
-    // Only log in dev; at build time API is often unavailable (ECONNREFUSED)
     if (process.env.NODE_ENV === "development") {
       console.error("Error fetching article:", error);
     }

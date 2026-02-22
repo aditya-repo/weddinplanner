@@ -1,61 +1,8 @@
 import Link from "next/link";
-
-type MegamenuCategory = {
-  id: string;
-  name: string;
-  url: string;
-  order: number;
-};
-
-type MegamenuTrendingBlog = {
-  id: string;
-  title: string;
-  url: string;
-};
-
-type MegamenuData = {
-  browseByCategory: MegamenuCategory[];
-  trendingCategories: MegamenuCategory[];
-  trendingBlogs: MegamenuTrendingBlog[];
-};
-
-async function getMegamenuData(): Promise<MegamenuData> {
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
-    const response = await fetch(`${baseUrl}/api/megamenu/categories`, {
-      next: {
-        revalidate: 3600, // Revalidate every hour
-        tags: ["megamenu-categories"],
-      },
-    });
-
-    if (!response.ok) {
-      console.error("Failed to fetch megamenu data");
-      return {
-        browseByCategory: [],
-        trendingCategories: [],
-        trendingBlogs: [],
-      };
-    }
-
-    const data = await response.json();
-    return {
-      browseByCategory: data.browseByCategory || [],
-      trendingCategories: data.trendingCategories || [],
-      trendingBlogs: data.trendingBlogs || [],
-    };
-  } catch (error) {
-    console.error("Error fetching megamenu data:", error);
-    return {
-      browseByCategory: [],
-      trendingCategories: [],
-      trendingBlogs: [],
-    };
-  }
-}
+import { getMegamenuDataForUI } from "@/lib/megamenu";
 
 export default async function BlogMegamenu() {
-  const megamenuData = await getMegamenuData();
+  const megamenuData = await getMegamenuDataForUI();
 
   // If no data, return null
   if (
