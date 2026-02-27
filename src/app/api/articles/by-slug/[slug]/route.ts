@@ -7,8 +7,7 @@ import {
   generateStructuredData,
   countWords,
 } from "@/lib/seo-utils";
-
-const baseUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
+import { getSiteUrl } from "@/lib/site-config";
 
 export async function GET(
   _request: Request,
@@ -22,7 +21,7 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    const siteUrl = baseUrl();
+    const siteUrl = await getSiteUrl();
 
     const seo = {
       title: article.seoTitle || article.title,

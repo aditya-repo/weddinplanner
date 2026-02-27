@@ -8,14 +8,14 @@
 }
 
 .article-content p:not(:first-child):not(td p):not(th p) {
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.6;
   font-weight: normal;
-  margin-top: 20px;
+  margin-top: 0;
 }
 
 .article-content p:first-child {
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.6;
   font-weight: normal;
   margin-top: 0;
@@ -26,53 +26,67 @@
 .article-content h3,
 .article-content h4 {
   position: relative;
-  color: inherit;
+  color: #111827;
   font-style: inherit;
 }
 
-.article-content h1:first-child,
-.article-content h2:first-child,
-.article-content h3:first-child,
-.article-content h4:first-child,
-.article-content h1:first-of-type,
-.article-content h2:first-of-type,
-.article-content h3:first-of-type,
-.article-content h4:first-of-type {
-  margin-top: 0;
-}
-
 .article-content h1 {
-  font-size: 1.5em;
+  font-size: 2em;
   font-weight: 400;
-  margin-top: 3em;
-  margin-bottom: 0.5em;
+  margin-top: 1.75em;
+  margin-bottom: 0.15em;
 }
 
 .article-content h2 {
-  font-size: 1.25em;
+  font-size: 1.6em;
   font-weight: 400;
-  margin-top: 2.5em;
-  margin-bottom: 0.5em;
+  margin-top: 1.35em;
+  margin-bottom: 0.15em;
 }
 
 .article-content h3 {
-  font-size: 1.125em;
+  font-size: 1.55em;
   font-weight: 400;
-  margin-top: 2em;
-  margin-bottom: 0.5em;
+  margin-top: 1.25em;
+  margin-bottom: 0.15em;
+  color: #000000;
 }
 
 .article-content h4 {
-  font-size: 1em;
+  font-size: 1.15em;
   font-weight: 400;
-  margin-top: 2em;
-  margin-bottom: 0.5em;
+  margin-top: 1.25em;
+  margin-bottom: 0.15em;
+}
+
+/* Tighter spacing for the first paragraph after a heading */
+.article-content h1 + p,
+.article-content h2 + p,
+.article-content h3 + p,
+.article-content h4 + p {
+  margin-top: 0;
+}
+
+/* Tighter spacing between a paragraph and the next heading */
+.article-content p + h1,
+.article-content p + h2,
+.article-content p + h3,
+.article-content p + h4 {
+  margin-top: 0.4em;
+}
+
+/* When a heading directly follows a paragraph, also give that paragraph a bit of bottom margin */
+.article-content p:has(+ h1),
+.article-content p:has(+ h2),
+.article-content p:has(+ h3),
+.article-content p:has(+ h4) {
+  margin-bottom: 1em;
 }
 
 .article-content ol,
 .article-content ul {
-  margin-top: 1.5em;
-  margin-bottom: 1.5em;
+  margin-top: 1.2em;
+  margin-bottom: 0.8em;
   padding-left: 1.5em;
 }
 
@@ -216,7 +230,7 @@
 }
 
 .article-content > img:not([data-type="emoji"] img) {
-  margin: 2rem 0;
+  margin: 1.25rem 0;
   border-radius: 0.25rem;
 }
 

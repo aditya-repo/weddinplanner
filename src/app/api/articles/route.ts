@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getArticles } from "@/lib/articles";
+import { getSiteUrl } from "@/lib/site-config";
 
 export async function GET(request: Request) {
   try {
@@ -9,6 +10,7 @@ export async function GET(request: Request) {
     const includeSeo = searchParams.get("seo") === "true";
 
     const articles = await getArticles(publishedOnly);
+    const siteUrl = await getSiteUrl();
     const list = includeSeo
       ? articles.map((article) => ({
           article,
@@ -16,7 +18,7 @@ export async function GET(request: Request) {
             title: article.seoTitle || article.title,
             description: article.seoDescription || article.excerpt || article.description,
             keywords: article.keywords ?? [],
-            canonicalUrl: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030"}/blog/${article.slug}`,
+            canonicalUrl: `${siteUrl.replace(/\/$/, "")}/blog/${article.slug}`,
             metaRobots: article.metaRobots ?? "index, follow",
           },
         }))

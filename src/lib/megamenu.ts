@@ -27,9 +27,7 @@ function toMegamenuType(doc: IMegamenu): MegamenuType {
   };
 }
 
-function baseUrl(): string {
-  return process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
-}
+import { getSiteUrl } from "@/lib/site-config";
 
 export async function getMegamenu(): Promise<MegamenuType | null> {
   await connectDB();
@@ -40,7 +38,7 @@ export async function getMegamenu(): Promise<MegamenuType | null> {
 
 /** Use this from server components instead of fetching /api/megamenu/categories */
 export async function getMegamenuDataForUI(): Promise<MegamenuDataForUI> {
-  const siteUrl = baseUrl();
+  const siteUrl = await getSiteUrl();
   const empty: MegamenuDataForUI = {
     browseByCategory: [],
     trendingCategories: [],
@@ -62,7 +60,7 @@ export async function getMegamenuDataForUI(): Promise<MegamenuDataForUI> {
       return {
         id: cat.id ?? item.id,
         name: cat.name ?? item.name,
-        url: `${siteUrl}/blog/category/${slug}`,
+        url: `${siteUrl}/blog/${slug}`,
         order: item.order,
       };
     };

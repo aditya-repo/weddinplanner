@@ -23,16 +23,15 @@ export async function POST(request: Request) {
     }
 
     if (type === "category" && slug) {
-      // Revalidate specific category page
-      revalidatePath(`/blog/category/${slug}`);
+      // Revalidate category page (under /blog/{slug}, same as article route)
+      revalidatePath(`/blog/${slug}`);
       revalidateTag(`category-${slug}`);
-      // Also revalidate the category API endpoint
       revalidatePath(`/api/categories/${slug}`);
       revalidateTag(`category-${slug}`);
 
       return NextResponse.json({
         revalidated: true,
-        path: `/blog/category/${slug}`,
+        path: `/blog/${slug}`,
         now: Date.now(),
       });
     }

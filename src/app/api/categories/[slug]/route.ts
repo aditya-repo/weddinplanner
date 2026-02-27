@@ -44,7 +44,7 @@ export type CategoryResponse = {
   };
 };
 
-const baseUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
+import { getSiteUrl } from "@/lib/site-config";
 
 function belongsToCategory(article: ArticleType, categoryId: string, slug: string): boolean {
   if (article.categoryIds?.includes(categoryId)) return true;
@@ -65,7 +65,7 @@ export async function GET(
     const { searchParams } = new URL(request.url);
     const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
     const articlesPerPage = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "10", 10)));
-    const siteUrl = baseUrl();
+    const siteUrl = await getSiteUrl();
 
     const category = await getCategoryBySlug(slug);
     if (!category) {

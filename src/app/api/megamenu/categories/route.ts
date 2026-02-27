@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getMegamenu } from "@/lib/megamenu";
 import { getCategories } from "@/lib/categories";
 import { getArticles } from "@/lib/articles";
+import { getSiteUrl } from "@/lib/site-config";
 
 export type MegamenuCategoryResponse = {
   id: string;
@@ -23,11 +24,9 @@ export type MegamenuTrendingBlogResponse = {
   url: string;
 };
 
-const baseUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
-
 export async function GET() {
   try {
-    const siteUrl = baseUrl();
+    const siteUrl = await getSiteUrl();
 
     const [megamenu, articles] = await Promise.all([
       getMegamenu(),
@@ -47,7 +46,7 @@ export async function GET() {
     const toCategoryResponse = (item: { id: string; name: string; slug: string; order: number }): MegamenuCategoryResponse => ({
       id: item.id,
       name: item.name,
-      url: `${siteUrl}/blog/category/${item.slug}`,
+      url: `${siteUrl}/blog/${item.slug}`,
       order: item.order,
     });
 

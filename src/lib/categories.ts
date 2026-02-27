@@ -4,6 +4,7 @@ import Article from "@/models/Article";
 import type { ICategory } from "@/models/Category";
 import { getArticles } from "@/lib/articles";
 import type { ArticleType } from "@/lib/articles";
+import { getSiteUrl } from "@/lib/site-config";
 
 export type CategoryType = {
   id: string;
@@ -137,8 +138,6 @@ export type CategoryPageData = {
   };
 };
 
-const baseUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
-
 /** Use from server components instead of fetching /api/categories/[slug] */
 export async function getCategoryPageData(
   slug: string,
@@ -148,7 +147,7 @@ export async function getCategoryPageData(
   const category = await getCategoryBySlug(slug);
   if (!category) return null;
 
-  const siteUrl = baseUrl();
+  const siteUrl = await getSiteUrl();
   const allArticles = await getArticles(true);
   const categoryArticles = allArticles
     .filter((a) => belongsToCategory(a, category.id, slug))

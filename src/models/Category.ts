@@ -1,5 +1,10 @@
 import mongoose, { Schema, Model } from "mongoose";
 
+/**
+ * Shared with wysiwyg CMS: same MongoDB collection "categories".
+ * Keep schema in sync with wysiwyg/models/Category.ts.
+ * Use the same MONGODB_URI as wysiwyg so category data is shared.
+ */
 export interface ICategory {
   _id?: string;
   name: string;

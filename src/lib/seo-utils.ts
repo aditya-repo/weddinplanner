@@ -15,10 +15,8 @@ export function countWords(body: unknown): number {
   return text.trim().split(/\s+/).filter((w) => w.length > 0).length;
 }
 
-const defaultBase = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3030";
-
-export function generateCanonicalUrl(slug: string, baseUrl?: string): string {
-  const site = (baseUrl || defaultBase).replace(/\/$/, "");
+export function generateCanonicalUrl(slug: string, baseUrl: string): string {
+  const site = baseUrl.replace(/\/$/, "");
   return `${site}/blog/${slug}`;
 }
 
@@ -36,7 +34,7 @@ export function generateOpenGraphData(
     updatedAt: string;
     author?: { name?: string };
   },
-  baseUrl?: string
+  baseUrl: string
 ): {
   title: string;
   description: string;
@@ -48,7 +46,7 @@ export function generateOpenGraphData(
   modifiedTime?: string;
   author?: string;
 } {
-  const site = baseUrl || defaultBase;
+  const site = baseUrl;
   const title = article.seoTitle || article.title;
   const description = (article.seoDescription || article.excerpt || article.description || "").substring(0, 200);
   const image = article.ogImage || article.coverImage || "";
@@ -75,9 +73,9 @@ export function generateTwitterCardData(
     coverImage?: string;
     author?: { name?: string };
   },
-  baseUrl?: string
+  baseUrl: string
 ): { card: string; title: string; description: string; image?: string; creator?: string } {
-  const site = baseUrl || defaultBase;
+  const site = baseUrl;
   const title = (article.seoTitle || article.title).substring(0, 70);
   const description = (article.seoDescription || article.excerpt || article.description || "").substring(0, 200);
   const image = article.ogImage || article.coverImage;
@@ -92,6 +90,7 @@ export function generateTwitterCardData(
 
 export function generateStructuredData(
   article: {
+    slug: string;
     title: string;
     seoDescription?: string;
     description: string;
@@ -103,20 +102,32 @@ export function generateStructuredData(
     author?: { name?: string; profileImage?: string; bio?: string };
     keywords?: string[];
     readingTime?: number;
+    category?: string;
+    categoryData?: { name?: string };
   },
-  baseUrl?: string
+  baseUrl: string
 ): Record<string, unknown> {
-  const site = baseUrl || defaultBase;
+  const site = baseUrl.replace(/\/$/, "");
   const image = article.ogImage || article.coverImage;
   const imageUrl = image ? (image.startsWith("http") ? image : `${site}${image}`) : undefined;
+  const canonicalUrl = generateCanonicalUrl(article.slug, site);
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     headline: article.title,
     description: article.seoDescription || article.description,
     datePublished: article.createdAt,
     dateModified: article.updatedAt,
+    url: canonicalUrl,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": canonicalUrl,
+    },
   };
+  const section = article.categoryData?.name || article.category;
+  if (section) {
+    (data as Record<string, unknown>).articleSection = section;
+  }
   if (imageUrl) {
     (data as Record<string, unknown>).image = {
       "@type": "ImageObject",

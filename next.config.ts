@@ -4,20 +4,17 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'cdn.weddinplanner.com',
-        pathname: '/**',
+        protocol: "https",
+        hostname: "cdn.weddinplanner.com",
+        pathname: "/**",
       },
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        pathname: '/**',
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
       },
-      {
-        protocol: 'https',
-        hostname: 'cdn.weddinplanner.com',
-        pathname: '/**',
-      },
+      // Legacy/dev: content may still reference CMS origin (e.g. old localhost upload URLs in DB)
+      { protocol: "http", hostname: "localhost", pathname: "/**" },
     ],
   },
 };

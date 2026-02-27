@@ -30,6 +30,7 @@ export type ArticleType = {
   ogImage?: string;
   htmlContent?: string;
   relatedArticleIds?: string[];
+  faqs?: { question: string; answer: string }[];
 };
 
 function toArticleType(doc: Record<string, unknown>): ArticleType {
@@ -102,6 +103,7 @@ function toArticleType(doc: Record<string, unknown>): ArticleType {
     ogImage: doc.ogImage as string | undefined,
     htmlContent: doc.htmlContent as string | undefined,
     relatedArticleIds: (doc.relatedArticleIds as string[] | undefined)?.map(String),
+    faqs: doc.faqs as { question: string; answer: string }[] | undefined,
   };
 }
 
