@@ -2,16 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import Script from "next/script";
-import { getArticles } from "@/lib/articles";
 import Pagination from "@/ui/reusable/pagination";
-import { getSiteUrl } from "@/lib/site-config";
+import { getStaticSiteUrl } from "@/lib/site-config";
+import { getPaginatedBlogs } from "@/lib/blog-pagination";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 3600; // Revalidate every hour
+export const revalidate = 300; // ISR: 5 minutes
 
 export async function generateMetadata(): Promise<Metadata> {
-  const siteUrl = await getSiteUrl();
-  const baseUrl = siteUrl.replace(/\/$/, "");
+  const baseUrl = getStaticSiteUrl();
   const title = "Wedding Blogs & Articles | WeddinPlanner";
   const description =
     "Explore expert wedding planning tips, real wedding stories, vendor advice, and bridal inspiration on the WeddinPlanner blog.";
@@ -34,30 +32,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-type Props = {
-  searchParams: Promise<{ page?: string }>;
-};
-
-export default async function BlogPage({ searchParams }: Props) {
+// Root blog page: always page 1, no searchParams.
+export default async function BlogPage() {
   try {
-    const { page } = await searchParams;
-    const requestedPage = parseInt(page || "1", 10);
     const pageSize = 10;
+    const { articles, totalPages, currentPage } = await getPaginatedBlogs(1, pageSize);
 
-    const articlesFromDb = await getArticles(true);
-    const totalArticles = articlesFromDb.length;
-    const totalPages = Math.max(1, Math.ceil(totalArticles / pageSize));
-    const currentPage = Math.min(
-      Math.max(1, Number.isNaN(requestedPage) ? 1 : requestedPage),
-      totalPages,
-    );
-    const start = (currentPage - 1) * pageSize;
-    const paginatedArticles = articlesFromDb.slice(start, start + pageSize);
-    // Shape expected by template: list of { article }
-    const articles = paginatedArticles.map((article) => ({ article }));
-
-    const siteUrl = await getSiteUrl();
-    const baseUrl = siteUrl.replace(/\/$/, "");
+    const baseUrl = getStaticSiteUrl();
 
     return (
       <div className="md:mx-auto ml-0 mt-5 max-w-[1300px] px-4 py-4 pb-16">

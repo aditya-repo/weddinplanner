@@ -9,7 +9,7 @@ export async function GET(request: Request) {
     const publishedOnly = published === "true";
     const includeSeo = searchParams.get("seo") === "true";
 
-    const articles = await getArticles(publishedOnly);
+    const articles = await getArticles(publishedOnly, { limit: 2000 });
     const siteUrl = await getSiteUrl();
     const list = includeSeo
       ? articles.map((article) => ({

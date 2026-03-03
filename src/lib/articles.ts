@@ -1,5 +1,7 @@
+import { cache } from "react";
 import connectDB from "@/lib/db";
 import Article from "@/models/Article";
+import type { Types } from "mongoose";
 
 export type ArticleType = {
   id: string;
@@ -107,18 +109,44 @@ function toArticleType(doc: Record<string, unknown>): ArticleType {
   };
 }
 
-export async function getArticles(publishedOnly = true): Promise<ArticleType[]> {
+export type GetArticlesOptions = {
+  limit?: number;
+  skip?: number;
+};
+
+const DEFAULT_LIMIT = 10;
+
+async function getArticlesImpl(
+  publishedOnly = true,
+  options?: GetArticlesOptions
+): Promise<ArticleType[]> {
   await connectDB();
   const query = publishedOnly ? { published: true } : {};
+  const limit = options?.limit ?? DEFAULT_LIMIT;
+  const skip = options?.skip ?? 0;
   const articles = await Article.find(query)
     .populate("categoryId", "name slug")
     .populate("categoryIds", "name slug")
     .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
     .lean();
   return articles.map((a) => toArticleType(a as Record<string, unknown>));
 }
 
-export async function getArticleBySlug(slug: string): Promise<ArticleType | null> {
+/** Cached per request; use options to control limit (default 10) and skip for pagination. */
+export const getArticles = cache(getArticlesImpl);
+
+async function getArticlesCountImpl(publishedOnly = true): Promise<number> {
+  await connectDB();
+  const query = publishedOnly ? { published: true } : {};
+  return Article.countDocuments(query);
+}
+
+/** Cached per request. Use for pagination total. */
+export const getArticlesCount = cache(getArticlesCountImpl);
+
+async function getArticleBySlugImpl(slug: string): Promise<ArticleType | null> {
   await connectDB();
   const article = await Article.findOne({ slug })
     .populate("categoryId", "name slug")
@@ -126,4 +154,74 @@ export async function getArticleBySlug(slug: string): Promise<ArticleType | null
     .lean();
   if (!article) return null;
   return toArticleType(article as Record<string, unknown>);
+}
+
+/** Cached per request; dedupes metadata + page body when both call with same slug. */
+export const getArticleBySlug = cache(getArticleBySlugImpl);
+
+async function getRecommendedArticlesImpl(
+  excludeSlug: string,
+  limit: number
+): Promise<ArticleType[]> {
+  await connectDB();
+  const articles = await Article.find({
+    published: true,
+    slug: { $ne: excludeSlug },
+  })
+    .populate("categoryId", "name slug")
+    .populate("categoryIds", "name slug")
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .lean();
+  return articles.map((a) => toArticleType(a as Record<string, unknown>));
+}
+
+/** Cached per request. Returns up to `limit` published articles excluding `excludeSlug`. */
+export const getRecommendedArticles = cache(getRecommendedArticlesImpl);
+
+/** Articles in a category with limit/skip for pagination. Not cached (category + page vary). */
+export async function getArticlesInCategory(
+  categoryId: string,
+  categorySlug: string,
+  categoryName: string,
+  options: { limit: number; skip: number }
+): Promise<ArticleType[]> {
+  await connectDB();
+  const id = categoryId as unknown as Types.ObjectId;
+  const query = {
+    published: true,
+    $or: [
+      { categoryId: id },
+      { categoryIds: id },
+      { categorySlugs: categorySlug },
+      { category: categoryName },
+    ],
+  };
+  const articles = await Article.find(query)
+    .populate("categoryId", "name slug")
+    .populate("categoryIds", "name slug")
+    .sort({ createdAt: -1 })
+    .skip(options.skip)
+    .limit(options.limit)
+    .lean();
+  return articles.map((a) => toArticleType(a as Record<string, unknown>));
+}
+
+/** Total count of published articles in a category. */
+export async function getArticlesInCategoryCount(
+  categoryId: string,
+  categorySlug: string,
+  categoryName: string
+): Promise<number> {
+  await connectDB();
+  const id = categoryId as unknown as Types.ObjectId;
+  return Article.countDocuments({
+    published: true,
+    $or: [
+      { categoryId: id },
+      { categoryIds: id },
+      { categorySlugs: categorySlug },
+      { category: categoryName },
+    ],
+  });
 }

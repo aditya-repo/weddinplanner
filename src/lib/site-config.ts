@@ -16,3 +16,12 @@ export async function getSiteUrl(): Promise<string> {
   }
   return process.env.NEXT_PUBLIC_SITE_URL ?? "";
 }
+
+/**
+ * Static-safe site URL for SSG/ISR routes.
+ * Always derives from NEXT_PUBLIC_SITE_URL and never uses headers(),
+ * so it can be called at build time without marking the route dynamic.
+ */
+export function getStaticSiteUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+}

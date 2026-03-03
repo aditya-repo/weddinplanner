@@ -2,8 +2,10 @@ import connectDB from "@/lib/db";
 import Category from "@/models/Category";
 import Article from "@/models/Article";
 import type { ICategory } from "@/models/Category";
-import { getArticles } from "@/lib/articles";
-import type { ArticleType } from "@/lib/articles";
+import {
+  getArticlesInCategory,
+  getArticlesInCategoryCount,
+} from "@/lib/articles";
 import { getSiteUrl } from "@/lib/site-config";
 
 export type CategoryType = {
@@ -87,16 +89,6 @@ export async function getCategoryBySlug(slug: string): Promise<CategoryType | nu
   return toCategoryType(category as ICategory & { _id: unknown }, count);
 }
 
-function belongsToCategory(article: ArticleType, categoryId: string, slug: string): boolean {
-  if (article.categoryIds?.includes(categoryId)) return true;
-  if (article.categorySlugs?.some((s) => s.toLowerCase() === slug.toLowerCase())) return true;
-  if (article.categoriesData?.some((c) => c.id === categoryId || c.slug?.toLowerCase() === slug.toLowerCase())) return true;
-  if (article.categoryId === categoryId) return true;
-  if (article.categorySlug?.toLowerCase() === slug.toLowerCase()) return true;
-  if (article.category?.toLowerCase() === slug.toLowerCase()) return true;
-  return false;
-}
-
 export type CategoryPageArticle = {
   id: string;
   title: string;
@@ -148,17 +140,18 @@ export async function getCategoryPageData(
   if (!category) return null;
 
   const siteUrl = await getSiteUrl();
-  const allArticles = await getArticles(true);
-  const categoryArticles = allArticles
-    .filter((a) => belongsToCategory(a, category.id, slug))
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const skip = (page - 1) * limit;
+  const [categoryArticles, totalArticles] = await Promise.all([
+    getArticlesInCategory(category.id, category.slug, category.name, {
+      limit,
+      skip,
+    }),
+    getArticlesInCategoryCount(category.id, category.slug, category.name),
+  ]);
 
-  const totalArticles = categoryArticles.length;
   const totalPages = Math.ceil(totalArticles / limit) || 1;
-  const start = (page - 1) * limit;
-  const paginated = categoryArticles.slice(start, start + limit);
 
-  const articles: CategoryPageArticle[] = paginated.map((a) => ({
+  const articles: CategoryPageArticle[] = categoryArticles.map((a) => ({
     id: a.id,
     title: a.title,
     slug: a.slug,

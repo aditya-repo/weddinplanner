@@ -19,8 +19,7 @@ import { getArticles } from "@/lib/articles";
 
 async function getLatestArticles() {
   try {
-    const articles = await getArticles(true);
-    return articles.slice(0, 4);
+    return await getArticles(true, { limit: 4 });
   } catch (error) {
     console.error("[getLatestArticles] Error fetching latest articles:", error);
     return [];

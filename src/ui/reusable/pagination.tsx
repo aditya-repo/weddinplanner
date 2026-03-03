@@ -50,12 +50,21 @@ export default function Pagination({
 
   const pageNumbers = getPageNumbers();
 
+  const buildHref = (pageNum: number) => {
+    // Path-based pagination for main blog listing
+    if (baseUrl === "/blog") {
+      return pageNum === 1 ? "/blog" : `/blog/page/${pageNum}`;
+    }
+    // Default: query-based fallback for other sections (e.g. categories)
+    return `${baseUrl}?page=${pageNum}`;
+  };
+
   return (
     <nav aria-label="Pagination" className="flex justify-center items-center gap-2 mt-12">
       {/* Previous Button */}
       {currentPage > 1 ? (
         <Link
-          href={`${baseUrl}?page=${currentPage - 1}`}
+          href={buildHref(currentPage - 1)}
           className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-main-dark transition-colors text-gray-700"
         >
           Previous
@@ -86,7 +95,7 @@ export default function Pagination({
           return (
             <Link
               key={pageNum}
-              href={`${baseUrl}?page=${pageNum}`}
+              href={buildHref(pageNum)}
               className={`px-4 py-2 min-w-[40px] text-center rounded-lg transition-colors ${
                 isActive
                   ? "bg-main-dark text-white border border-main-dark"
@@ -102,7 +111,7 @@ export default function Pagination({
       {/* Next Button */}
       {currentPage < totalPages ? (
         <Link
-          href={`${baseUrl}?page=${currentPage + 1}`}
+          href={buildHref(currentPage + 1)}
           className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-main-dark transition-colors text-gray-700"
         >
           Next

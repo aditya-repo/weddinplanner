@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import connectDB from "@/lib/db";
 import Megamenu, { IMegamenu, IMegamenuItem } from "@/models/Megamenu";
 import { getCategories } from "@/lib/categories";
@@ -29,15 +31,17 @@ function toMegamenuType(doc: IMegamenu): MegamenuType {
 
 import { getSiteUrl } from "@/lib/site-config";
 
-export async function getMegamenu(): Promise<MegamenuType | null> {
+async function getMegamenuImpl(): Promise<MegamenuType | null> {
   await connectDB();
   const megamenu = await Megamenu.findOne().lean();
   if (!megamenu) return null;
   return toMegamenuType(megamenu as IMegamenu);
 }
 
-/** Use this from server components instead of fetching /api/megamenu/categories */
-export async function getMegamenuDataForUI(): Promise<MegamenuDataForUI> {
+/** Cached per request. */
+export const getMegamenu = cache(getMegamenuImpl);
+
+async function getMegamenuDataForUIImpl(): Promise<MegamenuDataForUI> {
   const siteUrl = await getSiteUrl();
   const empty: MegamenuDataForUI = {
     browseByCategory: [],
@@ -47,7 +51,7 @@ export async function getMegamenuDataForUI(): Promise<MegamenuDataForUI> {
   try {
     const [megamenu, articles, allCategories] = await Promise.all([
       getMegamenu(),
-      getArticles(true),
+      getArticles(true, { limit: 10 }),
       getCategories(),
     ]);
     if (!megamenu) return empty;
@@ -71,14 +75,11 @@ export async function getMegamenuDataForUI(): Promise<MegamenuDataForUI> {
     const trendingCategories = (megamenu.trendingCategories ?? [])
       .map(toItem)
       .sort((a, b) => a.order - b.order);
-    const trendingBlogs = [...articles]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 10)
-      .map((a) => ({
-        id: a.id,
-        title: a.title,
-        url: `${siteUrl}/blog/${a.slug}`,
-      }));
+    const trendingBlogs = articles.map((a) => ({
+      id: a.id,
+      title: a.title,
+      url: `${siteUrl}/blog/${a.slug}`,
+    }));
 
     return {
       browseByCategory,
@@ -90,3 +91,10 @@ export async function getMegamenuDataForUI(): Promise<MegamenuDataForUI> {
     return empty;
   }
 }
+
+/** Cached per request (React cache) and revalidated every 5 min across requests (unstable_cache). Use from server components or API routes. */
+export const getMegamenuDataForUI = cache(
+  unstable_cache(getMegamenuDataForUIImpl, ["megamenu-data"], {
+    revalidate: 300,
+  })
+);

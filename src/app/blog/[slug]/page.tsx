@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import Image from "next/image";
 import Link from "next/link";
-import { getArticleBySlug, getArticles } from "@/lib/articles";
+import { getArticleBySlug, getRecommendedArticles } from "@/lib/articles";
 import { getCategoryBySlug, getCategoryPageData } from "@/lib/categories";
 import {
   generateCanonicalUrl,
@@ -11,21 +11,20 @@ import {
   generateTwitterCardData,
   generateStructuredData,
 } from "@/lib/seo-utils";
-import { getSiteUrl } from "@/lib/site-config";
+import { getStaticSiteUrl } from "@/lib/site-config";
 import Carousel from "@/ui/reusable/carousel";
 import LatestBlog from "@/ui/main-page/latest-blog";
 import BlogCategoryView from "../_components/blog-category-view";
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticleBySlug(slug);
   if (article?.published) {
-    const siteUrl = await getSiteUrl();
+    const siteUrl = getStaticSiteUrl();
     const seo = {
       title: article.seoTitle || article.title,
       description:
@@ -66,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = await getCategoryBySlug(slug);
   if (category) {
     const categoryName = category.name;
-    const siteUrl = await getSiteUrl();
+    const siteUrl = getStaticSiteUrl();
     const baseUrl = siteUrl.replace(/\/$/, "");
     const canonicalUrl = `${baseUrl}/blog/${slug}`;
     return {
@@ -101,25 +100,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: "Not Found" };
 }
 
-export const dynamic = "force-dynamic";
-export const revalidate = 3600;
-export const dynamicParams = true;
+export const revalidate = 300;
 
-export default async function BlogSlugPage({ params, searchParams }: Props) {
+export default async function BlogSlugPage({ params }: Props) {
   const { slug } = await params;
-  const { page } = await searchParams;
-  const currentPage = Math.max(1, parseInt(page || "1", 10));
+  const currentPage = 1;
 
   try {
     const article = await getArticleBySlug(slug);
     if (article?.published) {
-      const siteUrl = await getSiteUrl();
+      const siteUrl = getStaticSiteUrl();
       const baseUrl = siteUrl.replace(/\/$/, "");
       const structuredData = generateStructuredData(article, siteUrl);
-      const allArticles = await getArticles(true);
-      const recommendedArticles = allArticles
-        .filter((a) => a.slug !== article.slug)
-        .slice(0, 6);
+      const recommendedArticles = await getRecommendedArticles(article.slug, 6);
 
       return (
         <>
@@ -354,7 +347,7 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
 
     const categoryData = await getCategoryPageData(slug, currentPage, 10);
     if (categoryData?.category) {
-      const siteUrl = await getSiteUrl();
+      const siteUrl = getStaticSiteUrl();
       return (
         <BlogCategoryView data={categoryData} slug={slug} siteUrl={siteUrl} />
       );
