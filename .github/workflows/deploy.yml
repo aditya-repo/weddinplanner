@@ -57,6 +57,22 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - name: Check deploy secrets
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          missing=""
+          [ -n "$SSH_HOST" ] || missing="$missing SSH_HOST"
+          [ -n "$SSH_USER" ] || missing="$missing SSH_USER"
+          [ -n "$SSH_PRIVATE_KEY" ] || missing="$missing SSH_PRIVATE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error title=Deploy secrets missing::Add these under Settings > Secrets and variables > Actions (repository secrets, or secrets of the 'production' environment):$missing"
+            exit 1
+          fi
+          echo "All deploy secrets are set."
+
       - name: Pull, build and reload over SSH
         uses: appleboy/ssh-action@v1.2.0
         env:
