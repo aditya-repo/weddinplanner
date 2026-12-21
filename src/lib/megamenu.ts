@@ -31,6 +31,21 @@ function toMegamenuType(doc: IMegamenu): MegamenuType {
 
 import { getSiteUrl } from "@/lib/site-config";
 
+function isLikelyMongoConnectError(err: unknown): boolean {
+  const msg = String((err as { message?: unknown } | null)?.message ?? err);
+  if (msg.includes("querySrv") && (msg.includes("ECONNREFUSED") || msg.includes("ENOTFOUND"))) {
+    return true;
+  }
+  if (!err || typeof err !== "object") return false;
+  const e = err as Record<string, unknown>;
+  return (
+    e.name === "MongoServerSelectionError" ||
+    (e.code === "ECONNREFUSED" && e.syscall === "querySrv") ||
+    (e.code === "ENOTFOUND" && e.syscall === "querySrv") ||
+    (e.code === "ETIMEOUT" && (e.syscall === "querySrv" || e.syscall === "connect"))
+  );
+}
+
 async function getMegamenuImpl(): Promise<MegamenuType | null> {
   await connectDB();
   const megamenu = await Megamenu.findOne().lean();
@@ -87,7 +102,9 @@ async function getMegamenuDataForUIImpl(): Promise<MegamenuDataForUI> {
       trendingBlogs,
     };
   } catch (err) {
-    console.error("[getMegamenuDataForUI]", err);
+    if (!isLikelyMongoConnectError(err)) {
+      console.error("[getMegamenuDataForUI]", err);
+    }
     return empty;
   }
 }

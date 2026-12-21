@@ -1,0 +1,141 @@
+import type { MetadataRoute } from "next";
+import connectDB from "@/lib/db";
+import Article from "@/models/Article";
+import Category from "@/models/Category";
+import WeddingCultureArticle from "@/models/WeddingCultureArticle";
+import WeddingCultureParentPage from "@/models/WeddingCultureParentPage";
+import { MUHURAT_BASE_PATH, muhuratMonthPath } from "@/lib/muhurat-links";
+import { MUHURAT_PUBLISH_DATES } from "@/lib/muhurat-article-meta";
+import { getStaticSiteUrl } from "@/lib/site-config";
+
+/** Rebuilt at most once an hour, so new articles appear without a deploy. */
+export const revalidate = 3600;
+
+type ChangeFrequency = MetadataRoute.Sitemap[number]["changeFrequency"];
+type Entry = {
+  path: string;
+  lastModified?: Date | string;
+  changeFrequency: ChangeFrequency;
+  priority: number;
+};
+
+type Doc = Record<string, unknown>;
+
+const isNoindex = (robots?: unknown) =>
+  typeof robots === "string" && robots.toLowerCase().includes("noindex");
+
+const latest = (dates: unknown[]): Date | undefined => {
+  const times = dates
+    .map((d) => (d ? new Date(d as string).getTime() : NaN))
+    .filter((t) => !Number.isNaN(t));
+  return times.length ? new Date(Math.max(...times)) : undefined;
+};
+
+/**
+ * Pages that are indexable. Left out on purpose: /coming-soon/*, the
+ * placeholder shopping topics, and the noindex 2027/2028 muhurat pages.
+ */
+const STATIC_ENTRIES: Entry[] = [
+  { path: "/", changeFrequency: "daily", priority: 1 },
+  { path: MUHURAT_BASE_PATH, lastModified: MUHURAT_PUBLISH_DATES.hub, changeFrequency: "weekly", priority: 0.9 },
+  { path: `${MUHURAT_BASE_PATH}/2026`, lastModified: MUHURAT_PUBLISH_DATES.year2026, changeFrequency: "weekly", priority: 0.9 },
+  { path: muhuratMonthPath(2026, "november"), lastModified: MUHURAT_PUBLISH_DATES.november2026, changeFrequency: "monthly", priority: 0.8 },
+  { path: muhuratMonthPath(2026, "december"), lastModified: MUHURAT_PUBLISH_DATES.december2026, changeFrequency: "monthly", priority: 0.8 },
+  { path: "/shopping-guide", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/about-us", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/contact-us", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/cancellation-policy", changeFrequency: "yearly", priority: 0.2 },
+];
+
+async function getDatabaseEntries(): Promise<Entry[]> {
+  await connectDB();
+
+  const [cultureHub, culturePages, articles, categories] = await Promise.all([
+    WeddingCultureParentPage.findOne().select("updatedAt").lean() as Promise<Doc | null>,
+    WeddingCultureArticle.find({ published: true }).select("slug updatedAt").lean() as Promise<Doc[]>,
+    Article.find({ published: true })
+      .select("slug updatedAt metaRobots categoryId categoryIds")
+      .sort({ updatedAt: -1 })
+      .lean() as Promise<Doc[]>,
+    Category.find().select("_id slug updatedAt metaRobots priority changeFrequency").lean() as Promise<Doc[]>,
+  ]);
+
+  const entries: Entry[] = [];
+
+  // Wedding culture: the hub and every published state/religion/ritual page.
+  entries.push({
+    path: "/wedding-culture",
+    lastModified: latest([cultureHub?.updatedAt, ...culturePages.map((p) => p.updatedAt)]),
+    changeFrequency: "weekly",
+    priority: 0.9,
+  });
+  for (const page of culturePages) {
+    entries.push({
+      path: `/wedding-culture/${page.slug}`,
+      lastModified: page.updatedAt as Date,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    });
+  }
+
+  // Blog: the index, every indexable published post.
+  const indexable = articles.filter((a) => !isNoindex(a.metaRobots));
+  entries.push({
+    path: "/blog",
+    lastModified: latest(indexable.map((a) => a.updatedAt)),
+    changeFrequency: "daily",
+    priority: 0.8,
+  });
+  for (const article of indexable) {
+    entries.push({
+      path: `/blog/${article.slug}`,
+      lastModified: article.updatedAt as Date,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    });
+  }
+
+  // Blog categories that have at least one published post (empty ones are thin pages).
+  const postDatesByCategory = new Map<string, unknown[]>();
+  for (const article of articles) {
+    const ids = [article.categoryId, ...((article.categoryIds as unknown[]) ?? [])]
+      .filter(Boolean)
+      .map(String);
+    for (const id of new Set(ids)) {
+      postDatesByCategory.set(id, [...(postDatesByCategory.get(id) ?? []), article.updatedAt]);
+    }
+  }
+  for (const category of categories) {
+    const postDates = postDatesByCategory.get(String(category._id));
+    if (!postDates || isNoindex(category.metaRobots)) continue;
+    entries.push({
+      path: `/blog/${category.slug}`, // the category page lives at /blog/<slug>
+      lastModified: latest([category.updatedAt, ...postDates]),
+      changeFrequency: (category.changeFrequency as ChangeFrequency) ?? "weekly",
+      priority: typeof category.priority === "number" ? category.priority : 0.5,
+    });
+  }
+
+  return entries;
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const siteUrl = getStaticSiteUrl();
+
+  let dbEntries: Entry[] = [];
+  try {
+    dbEntries = await getDatabaseEntries();
+  } catch (error) {
+    // Still serve the fixed pages if the database is unreachable.
+    console.error("[sitemap] failed to load database entries", error);
+  }
+
+  return [...STATIC_ENTRIES, ...dbEntries].map((entry) => ({
+    url: `${siteUrl}${entry.path}`,
+    ...(entry.lastModified ? { lastModified: new Date(entry.lastModified) } : {}),
+    changeFrequency: entry.changeFrequency,
+    priority: entry.priority,
+  }));
+}

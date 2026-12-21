@@ -1,255 +1,246 @@
-"use client"; // Ensures it runs in the client side in Next.js
+"use client";
 
-import {
-  faAngleDown,
-  faCamera,
-  faCameraRetro,
-  faGem,
-  // faGifts,
-  // faHome,
-  // faHotel,
-  faList,
-  faMale,
-  // faMapMarkerAlt,
-  // faMusic,
-  faPaintBrush,
-  faPalette,
-  faPenFancy,
-  // faPray,
-  // faShirt,
-  faSpa,
-  faTshirt,
-  faUtensils,
-} from "@fortawesome/free-solid-svg-icons";
+import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
+import BrandMark from "@/ui/brand-mark";
+import type { WeddingCultureMenu } from "@/lib/wedding-culture-megamenu";
+import { liveHref } from "@/lib/site-routes";
+import {
+  MUHURAT_BASE_PATH,
+  muhuratMonthHref,
+  muhuratRegionHref,
+  muhuratMonths2026,
+  muhuratRegions,
+} from "@/lib/muhurat-links";
+import {
+  shoppingGuideClusters,
+  shoppingTopicHref,
+} from "@/lib/shopping-guide";
 
-const sidebarMenu = [
+type NavChild = { name: string; link: string };
+type NavSection = {
+  title: string;
+  children: NavChild[];
+};
+
+const muhuratSections: NavSection[] = [
   {
-    title: "By Type",
-    icon: faList, // replace with appropriate icon
+    title: "By Year",
     children: [
-      { name: "Banquet Halls", link: "/venues/banquet-halls" },
-      { name: "Marriage Garden / Lawns", link: "/venues/marriage-garden-lawns" },
-      { name: "Wedding Resorts", link: "/venues/wedding-resorts" },
-      { name: "Small Function / Party Halls", link: "/venues/small-function-party-halls" },
-      { name: "Destination Wedding Venues", link: "/venues/destination-wedding-venues" },
-      { name: "Kalyana Mandapams", link: "/venues/kalyana-mandapams" },
-      { name: "4 Star & Above Wedding Hotels", link: "/venues/4-star-above-wedding-hotels" },
-      { name: "View all Venues", link: "/venues" },
-    ],
-  },
-  // {
-  //   title: "By City",
-  //   icon: faMapMarkerAlt,
-  //   children: [
-  //     { name: "Mumbai", link: "/city/mumbai" },
-  //     { name: "Bangalore", link: "/city/bangalore" },
-  //     { name: "Pune", link: "/city/pune" },
-  //     { name: "Kolkata", link: "/city/kolkata" },
-  //     { name: "Jaipur", link: "/city/jaipur" },
-  //     { name: "Lucknow", link: "/city/lucknow" },
-  //     { name: "Hyderabad", link: "/city/hyderabad" },
-  //     { name: "More", link: "/city" },
-  //   ],
-  // },
-  // {
-  //   title: "Destination Wedding Venues",
-  //   icon: faHotel,
-  //   children: [
-  //     { name: "Goa", link: "/destinations/goa" },
-  //     { name: "Jaipur", link: "/destinations/jaipur" },
-  //     { name: "Udaipur", link: "/destinations/udaipur" },
-  //     { name: "Jodhpur", link: "/destinations/jodhpur" },
-  //     { name: "Thailand", link: "/destinations/thailand" },
-  //     { name: "Jim Corbett", link: "/destinations/jim-corbett" },
-  //   ],
-  // },
-  {
-    title: "Photographers",
-    icon: faCameraRetro,
-    children: [
-      { name: "Photographers", link: "/photographers" },
+      { name: "2026 Wedding Dates", link: `${MUHURAT_BASE_PATH}/2026` },
+      { name: "2027 Wedding Dates", link: `${MUHURAT_BASE_PATH}/2027` },
+      { name: "2028 Wedding Dates", link: `${MUHURAT_BASE_PATH}/2028` },
     ],
   },
   {
-    title: "Makeup",
-    icon: faPalette,
-    children: [
-      { name: "Bridal Makeup", link: "/makeup/bridal-makeup" },
-      { name: "Family Makeup", link: "/makeup/family-makeup" },
-    ],
+    title: "By Month (2026)",
+    children: muhuratMonths2026.map((month) => ({
+      name: month.name,
+      link: muhuratMonthHref(2026, month.slug),
+    })),
   },
   {
-    title: "Pre Wedding Shoot",
-    icon: faCamera,
-    children: [
-      { name: "Pre Wedding Shoot Locations", link: "/pre-wedding/locations" },
-      { name: "Pre Wedding Photographers", link: "/pre-wedding/photographers" },
-    ],
+    title: "By Region/Tradition",
+    children: muhuratRegions.map((region) => ({
+      name: region.name,
+      link: muhuratRegionHref(region.slug),
+    })),
   },
-  {
-    title: "Planning & Decor",
-    icon: faPaintBrush,
-    children: [
-      { name: "Wedding Planners", link: "/planners" },
-      { name: "Decorators", link: "/decorators" },
-    ],
-  },
-  {
-    title: "Bridal Wear",
-    icon: faTshirt,
-    children: [
-      { name: "Bridal Lehengas", link: "/bridal-wear/lehenga" },
-      { name: "Kanjeevaram / Silk Sarees", link: "/bridal-wear/kanjeevaram-sarees" },
-      { name: "Cocktail Gowns", link: "/bridal-wear/cocktail-gowns" },
-      { name: "Trousseau Sarees", link: "/bridal-wear/trousseau-sarees" },
-      { name: "Bridal Lehenga on Rent", link: "/bridal-wear/lehenga-rent" },
-      { name: "View All Bridal Wear", link: "/bridal-wear" },
-    ],
-  },
-  {
-    title: "Groom Wear",
-    icon: faMale,
-    children: [
-      { name: "Sherwani", link: "/groom-wear/sherwani" },
-      { name: "Wedding Suits / Tuxes", link: "/groom-wear/suits-tuxes" },
-      { name: "Sherwani On Rent", link: "/groom-wear/sherwani-rent" },
-    ],
-  },
-  {
-    title: "Mehndi",
-    icon: faPenFancy,
-    children: [
-      { name: "Mehendi Artist", link: "/mehndi/artist" },
-    ],
-  },
-  {
-    title: "Jewellery & Accessories",
-    icon: faGem,
-    children: [
-      { name: "Jewellery", link: "/jewellery" },
-      { name: "Flower Jewellery", link: "/jewellery/flower" },
-      { name: "Bridal Jewellery on Rent", link: "/jewellery/rent" },
-      { name: "Accessories", link: "/accessories" },
-      { name: "View All Jewellery & Accessories", link: "/jewellery" },
-    ],
-  },
-  // {
-  //   title: "Invites & Gifts",
-  //   icon: faGifts,
-  //   children: [
-  //     { name: "Invitations", link: "/invites/invitations" },
-  //     { name: "Favors", link: "/invites/favors" },
-  //     { name: "Trousseau Packers", link: "/invites/trousseau-packers" },
-  //     { name: "Invitation Gifts", link: "/invites/gifts" },
-  //     { name: "Mehndi Favors", link: "/invites/mehndi-favors" },
-  //     { name: "View All Invites & Gifts", link: "/invites" },
-  //   ],
-  // },
-  // {
-  //   title: "Music & Dance",
-  //   icon: faMusic,
-  //   children: [
-  //     { name: "DJs", link: "/music/djs" },
-  //     { name: "Sangeet Choreographer", link: "/music/sangeet-choreographer" },
-  //     { name: "Wedding Entertainment", link: "/music/entertainment" },
-  //   ],
-  // },
-  {
-    title: "Food",
-    icon: faUtensils,
-    children: [
-      { name: "Catering Services", link: "/food/catering-services" },
-      { name: "Cake", link: "/food/cake" },
-      { name: "Chaat & Food Stalls", link: "/food/chaat-food-stalls" },
-      { name: "Bartenders", link: "/food/bartenders" },
-      { name: "View All Food", link: "/food" },
-    ],
-  },
-  // {
-  //   title: "Pandits",
-  //   icon: faPray,
-  //   children: [
-  //     { name: "Wedding Pandits", link: "/pandits" },
-  //   ],
-  // },
-  {
-    title: "Bridal Grooming",
-    icon: faSpa,
-    children: [
-      { name: "Beauty and Wellness", link: "/grooming/beauty-wellness" },
-    ],
-  },
-  // {
-  //   title: "Outfit",
-  //   icon: faShirt,
-  //   children: [
-  //     { name: "Bridal Lehenga", link: "/outfit/bridal-lehenga" },
-  //     { name: "Wedding Sarees", link: "/outfit/wedding-sarees" },
-  //     { name: "Engagement", link: "/outfit/engagement" },
-  //     { name: "Mehndi", link: "/outfit/mehndi" },
-  //     { name: "Blouse Designs", link: "/outfit/blouse-designs" },
-  //     { name: "More", link: "/outfit" },
-  //   ],
-  // },
 ];
 
+const realWeddingsSections: NavSection[] = [
+  {
+    title: "By State/Region",
+    children: [
+      { name: "Bihar Real Weddings", link: liveHref("/wedding-trends/state/bihar") },
+      {
+        name: "North Indian Real Weddings",
+        link: liveHref("/wedding-trends/state/north-indian"),
+      },
+      {
+        name: "South Indian Real Weddings",
+        link: liveHref("/wedding-trends/state/south-indian"),
+      },
+      { name: "Bengali Real Weddings", link: liveHref("/wedding-trends/state/bengali") },
+      {
+        name: "Destination Weddings (India)",
+        link: liveHref("/wedding-trends/state/destination-india"),
+      },
+    ],
+  },
+  {
+    title: "By Theme",
+    children: [
+      {
+        name: "Traditional & Cultural",
+        link: liveHref("/wedding-trends/theme/traditional-cultural"),
+      },
+      {
+        name: "Minimalist/Budget Weddings",
+        link: liveHref("/wedding-trends/theme/minimalist-budget"),
+      },
+      {
+        name: "Royal/Palace Weddings",
+        link: liveHref("/wedding-trends/theme/royal-palace"),
+      },
+      {
+        name: "Beach & Destination",
+        link: liveHref("/wedding-trends/theme/beach-destination"),
+      },
+      {
+        name: "Intimate/Small Weddings",
+        link: liveHref("/wedding-trends/theme/intimate-small"),
+      },
+    ],
+  },
+  {
+    title: "By Budget",
+    children: [
+      {
+        name: "Under ₹5 Lakh Weddings",
+        link: liveHref("/wedding-trends/budget/under-5-lakh"),
+      },
+      { name: "₹5-15 Lakh Weddings", link: liveHref("/wedding-trends/budget/5-15-lakh") },
+      {
+        name: "₹15-30 Lakh Weddings",
+        link: liveHref("/wedding-trends/budget/15-30-lakh"),
+      },
+      {
+        name: "Luxury Weddings (₹30L+)",
+        link: liveHref("/wedding-trends/budget/luxury-30l-plus"),
+      },
+    ],
+  },
+  {
+    title: "By Element",
+    children: [
+      {
+        name: "Real Bridal Looks",
+        link: liveHref("/wedding-trends/element/real-bridal-looks"),
+      },
+      {
+        name: "Real Mandap & Decor",
+        link: liveHref("/wedding-trends/element/real-mandap-decor"),
+      },
+      {
+        name: "Real Mehendi Designs",
+        link: liveHref("/wedding-trends/element/real-mehendi-designs"),
+      },
+      {
+        name: "Real Wedding Videos/Reels",
+        link: liveHref("/wedding-trends/element/real-wedding-videos-reels"),
+      },
+    ],
+  },
+];
 
+const shoppingGuideSections: NavSection[] = shoppingGuideClusters.map(
+  (cluster) => ({
+    title: cluster.title,
+    children: cluster.topics.map((topic) => ({
+      name: topic.name,
+      link: shoppingTopicHref(topic.slug),
+    })),
+  })
+);
 
-const MobileNavBar: React.FC = () => {
+function MobileDropdownSection({ section }: { section: NavSection }) {
   return (
-    <div className="bg-white text-gray-600 text-sm peer-checked/menu:block z-100 overflow-y-auto">
-      <div className="flex gap-2 py-4 px-6 items-center border-b border-gray-200">
-        <div className="w-8 h-8 bg-gray-400 rounded-full"></div>
-        <div className="font-semibold">Signup / Signin</div>
+    <details className="group">
+      <summary className="flex justify-between items-center py-1 px-6 cursor-pointer list-none text-main-dark">
+        <span className="font-normal text-main-dark">{section.title}</span>
+        <FontAwesomeIcon
+          icon={faAngleDown}
+          className="w-4 text-main-dark transition-transform duration-200 group-open:rotate-180"
+        />
+      </summary>
+      <div className="pl-6 space-y-0.5">
+        {section.children.map((child) => (
+          <Link
+            key={child.link}
+            href={child.link}
+            className="block cursor-pointer text-gray-600 hover:text-main-dark py-0"
+          >
+            {child.name}
+          </Link>
+        ))}
       </div>
+    </details>
+  );
+}
 
-      <div className="pt-2 pb-2 px-6">
-        <div className="font-semibold">Wedding Categories</div>
+function MobileNavGroup({
+  title,
+  href,
+  sections,
+}: {
+  title: string;
+  href: string;
+  sections: NavSection[];
+}) {
+  return (
+    <div className="border-b border-gray-100 pb-2 mb-1">
+      <div className="pt-2 pb-1 px-6">
+        <Link href={href} className="font-semibold text-main-dark">
+          {title}
+        </Link>
       </div>
-
-      {sidebarMenu.map((menu, index) => (
-        <details className="group" key={index}>
-          <summary className="flex justify-between items-center py-2 px-4 cursor-pointer list-none">
-            <div className="flex gap-2 items-center">
-              <div className="w-8 h-8 flex items-center justify-center">
-                <FontAwesomeIcon icon={menu.icon} className="w-5" />
-              </div>
-              <div className="font-semibold">{menu.title}</div>
-            </div>
-            <FontAwesomeIcon
-              icon={faAngleDown}
-              className="w-4 transition-transform duration-200 group-open:rotate-180"
-            />
-          </summary>
-
-          <div className="pl-14 space-y-2 border-l border-gray-300">
-            {menu.children.map((child, childIndex) => (
-              <Link
-                key={childIndex}
-                href={child.link}
-                className="block cursor-pointer hover:text-gray-900 py-0.5"
-              >
-                {child.name}
-              </Link>
-            ))}
-          </div>
-        </details>
+      {sections.map((section) => (
+        <MobileDropdownSection key={section.title} section={section} />
       ))}
+    </div>
+  );
+}
 
-      <div className="pt-2 pb-2 px-6">
-        <div className="font-semibold text-main-dark">Trends & Styles</div>
+const MobileNavBar: React.FC<{ cultureMenu?: WeddingCultureMenu }> = ({
+  cultureMenu = [],
+}) => {
+  // Only pages that are published get a link; unbuilt states are left out.
+  const weddingCultureSections: NavSection[] = cultureMenu
+    .map((group) => ({
+      title: group.label,
+      children: group.items
+        .filter((item): item is { label: string; href: string } => !!item.href)
+        .map((item) => ({ name: item.label, link: item.href })),
+    }))
+    .filter((section) => section.children.length > 0);
+
+  return (
+    <div className="bg-white text-gray-600 text-sm z-100 overflow-y-auto">
+      <div className="flex gap-2 py-4 px-6 items-center border-b border-gray-200">
+        <BrandMark
+          size={28}
+          textClassName="text-lg text-main-dark font-[cursive]"
+        />
       </div>
-      <div className="pt-2 pb-2 px-6">
-        <div className="font-semibold text-main-dark">E-Invites</div>
-      </div>
-      <div className="pt-2 pb-2 px-6">
-        <div className="font-semibold text-main-dark">Wedding Top Collection</div>
-      </div>
+
+      <MobileNavGroup
+        title="Muhurat & Calendar"
+        href={MUHURAT_BASE_PATH}
+        sections={muhuratSections}
+      />
+
+      <MobileNavGroup
+        title="Wedding Culture"
+        href="/wedding-culture"
+        sections={weddingCultureSections}
+      />
+
+      <MobileNavGroup
+        title="Trending"
+        href={liveHref("/wedding-trends")}
+        sections={realWeddingsSections}
+      />
+
+      <MobileNavGroup
+        title="Shopping Guide"
+        href="/shopping-guide"
+        sections={shoppingGuideSections}
+      />
 
       <div className="pt-3 pb-2 px-6">
-        <Link href="/blog" className="font-semibold text-main-dark block">
+        <Link href="/blog" className="font-semibold text-main-dark">
           Blogs
         </Link>
       </div>

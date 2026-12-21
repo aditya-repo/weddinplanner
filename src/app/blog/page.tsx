@@ -8,6 +8,21 @@ import { getPaginatedBlogs } from "@/lib/blog-pagination";
 
 export const revalidate = 300; // ISR: 5 minutes
 
+function isLikelyMongoConnectError(err: unknown): boolean {
+  const msg = String((err as { message?: unknown } | null)?.message ?? err);
+  if (msg.includes("querySrv") && (msg.includes("ECONNREFUSED") || msg.includes("ENOTFOUND"))) {
+    return true;
+  }
+  if (!err || typeof err !== "object") return false;
+  const e = err as Record<string, unknown>;
+  return (
+    e.name === "MongoServerSelectionError" ||
+    (e.code === "ECONNREFUSED" && e.syscall === "querySrv") ||
+    (e.code === "ENOTFOUND" && e.syscall === "querySrv") ||
+    (e.code === "ETIMEOUT" && (e.syscall === "querySrv" || e.syscall === "connect"))
+  );
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = getStaticSiteUrl();
   const title = "Wedding Blogs & Articles | WeddinPlanner";
@@ -200,14 +215,18 @@ export default async function BlogPage() {
       </div>
     );
   } catch (error) {
-    console.error("Error fetching articles:", error);
+    if (!isLikelyMongoConnectError(error)) {
+      console.error("Error fetching articles:", error);
+    }
     return (
       <div className="md:mx-auto ml-0 mt-5 max-w-[1300px] px-4 py-4 pb-16">
         <h1 className="text-4xl font-serif font-normal mb-8 text-main-dark">
           Wedding Blogs
         </h1>
         <div className="text-gray-600">
-          Error loading articles. Please try again later.
+          {isLikelyMongoConnectError(error)
+            ? "No articles available yet."
+            : "Error loading articles. Please try again later."}
         </div>
       </div>
     );

@@ -1,0 +1,105 @@
+# Deploys main-site to the application server on every push to main.
+#
+# Flow: GitHub type-checks the code, then connects to the server over SSH,
+# pulls main, installs packages, builds, and reloads the app with PM2.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   SSH_HOST         server IP or host name
+#   SSH_USER         login user on the server, e.g. ubuntu
+#   SSH_PRIVATE_KEY  private key whose public key is in that user's ~/.ssh/authorized_keys
+#   SSH_PORT         optional, defaults to 22
+#   APP_DIR          optional, defaults to /var/www/weddinplanner-main
+#
+# One-time server setup (Node 20+, git, pm2 installed):
+#   git clone https://github.com/aditya-repo/weddinplanner.git /var/www/weddinplanner-main
+#   create /var/www/weddinplanner-main/.env.local with MONGODB_URI,
+#   NEXT_PUBLIC_SITE_URL=https://www.weddinplanner.com and REVALIDATION_SECRET
+#   (the build reads it on the server; it is never stored in GitHub or git).
+#   Put nginx (or another proxy) in front of port 4000.
+
+name: Deploy main-site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits for the running one to finish.
+concurrency:
+  group: deploy-main-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Type-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install packages
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+  deploy:
+    name: Deploy to server
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Pull, build and reload over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          APP_DIR: ${{ secrets.APP_DIR || '/var/www/weddinplanner-main' }}
+          COMMIT: ${{ github.sha }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          envs: APP_DIR,COMMIT
+          command_timeout: 20m
+          script: |
+            set -euo pipefail
+            # Load nvm-installed Node if the server uses nvm.
+            [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+
+            cd "$APP_DIR"
+            if [ ! -f .env.local ]; then
+              echo "Missing $APP_DIR/.env.local: create it on the server first." >&2
+              exit 1
+            fi
+
+            git fetch --prune origin main
+            git reset --hard "$COMMIT"
+
+            npm install --no-audit --no-fund
+            npm run build
+
+            # Reload without downtime, or start it the first time.
+            if pm2 describe weddinplanner-main > /dev/null 2>&1; then
+              pm2 reload weddinplanner-main --update-env
+            else
+              pm2 start npm --name weddinplanner-main -- start
+            fi
+            pm2 save
+
+            # Fail the deploy if the site does not answer.
+            for i in $(seq 1 20); do
+              if curl -fsS -o /dev/null http://127.0.0.1:4000/; then
+                echo "Deployed $COMMIT"
+                exit 0
+              fi
+              sleep 3
+            done
+            echo "Site did not respond on port 4000 after deploy." >&2
+            pm2 logs weddinplanner-main --lines 50 --nostream || true
+            exit 1

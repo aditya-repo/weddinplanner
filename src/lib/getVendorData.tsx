@@ -437,7 +437,6 @@ const vendorData: IVendorData[] = [
   
 
 export function getVendorData(type: string) {
-    console.log(type);
     
     switch (type) {
         case 'venues':

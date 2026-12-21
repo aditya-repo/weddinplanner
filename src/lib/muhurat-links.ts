@@ -1,0 +1,42 @@
+import { liveHref } from "@/lib/site-routes";
+
+export const muhuratMonths2026 = [
+  { name: "January 2026 Wedding Dates", slug: "january" },
+  { name: "February 2026 Wedding Dates", slug: "february" },
+  { name: "March 2026 Wedding Dates", slug: "march" },
+  { name: "April 2026 Wedding Dates", slug: "april" },
+  { name: "May 2026 Wedding Dates", slug: "may" },
+  { name: "June 2026 Wedding Dates", slug: "june" },
+  { name: "July 2026 Wedding Dates", slug: "july" },
+  { name: "August 2026 Wedding Dates", slug: "august" },
+  { name: "September 2026 Wedding Dates", slug: "september" },
+  { name: "October 2026 Wedding Dates", slug: "october" },
+  { name: "November 2026 Wedding Dates", slug: "november" },
+  { name: "December 2026 Wedding Dates", slug: "december" },
+] as const;
+
+export const muhuratRegions = [
+  { name: "North Indian Panchang", slug: "north-indian-panchang" },
+  { name: "Bihar / Mithila Panchang", slug: "bihar-mithila-panchang" },
+  { name: "Bengali Wedding Calendar", slug: "bengali" },
+  { name: "South Indian Muhurat Traditions", slug: "south-indian" },
+  { name: "Gujarati Wedding Dates", slug: "gujarati" },
+  { name: "Marwari Wedding Dates", slug: "marwari" },
+] as const;
+
+export const MUHURAT_BASE_PATH = "/muhurat";
+
+/** e.g. /muhurat/2026/january */
+export function muhuratMonthPath(year: string | number, monthSlug: string) {
+  return `${MUHURAT_BASE_PATH}/${year}/${monthSlug}`;
+}
+
+/** Link to a month page, or its coming-soon page if it is not built yet. */
+export function muhuratMonthHref(year: string | number, monthSlug: string) {
+  return liveHref(muhuratMonthPath(year, monthSlug));
+}
+
+/** Link to a region/tradition page, or its coming-soon page if not built yet. */
+export function muhuratRegionHref(regionSlug: string) {
+  return liveHref(`${MUHURAT_BASE_PATH}/${regionSlug}`);
+}

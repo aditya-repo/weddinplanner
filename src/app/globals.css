@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F8F2EC;
-  --foreground: #4A1C40;
+  --background: #FFF8F8;
+  --foreground: #1C1C1C;
 }
 
 @layer components {
@@ -15,17 +15,19 @@
 }
 
 @theme {
-  /* Palette: Blush Pink #F8E8DC, Deep Plum #4A1C40, Ivory #F8F2EC, Accent #D6336C */
-  --color-main-darker: #3d1635;
-  --color-main-dark: #4A1C40;
-  --color-main-light: #F8E8DC;
-  --color-main-lighter: #F8F2EC;
-  --color-accent: #D6336C;
+  /* Zomato-style red palette */
+  --color-main-darker: #A8141F; /* deep red: hover, pressed */
+  --color-main-dark: #CB202D;   /* brand red: header, headings, links */
+  --color-main-light: #FDE7E9;  /* soft pink: chips, highlights */
+  --color-main-lighter: #FFF8F8;/* off-white page background */
+  --color-accent: #E23744;      /* bright red: buttons, active states */
+  --color-secondary: #B8262F;   /* muted red: share icons */
+  --font-roobert: "Roobert", "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 html,
 body {
-  background-color: #F8F2EC !important; /* Ivory white - bright background */
+  background-color: #FFF8F8 !important;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }

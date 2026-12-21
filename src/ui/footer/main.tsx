@@ -8,18 +8,18 @@ import {
 } from "@fortawesome/free-brands-svg-icons";
 
 import Link from "next/link";
+import BrandMark from "@/ui/brand-mark";
 
 const menuCategories = [
   {
-    category: "Planning",
+    category: "Muhurat & Calendar",
     items: [
-      { title: "Start Planning", href: "/start-planning" },
-      { title: "Search By Vendor", href: "/vendors" },
-      { title: "Search By City", href: "/search-city" },
-      { title: "Download Our App", href: "/download-app" },
-      { title: "Top Rated Vendors", href: "/top-rated-vendors" },
-      { title: "Destination Wedding", href: "/destination-wedding" },
-      { title: "Wedding Ideas", href: "/wedding-ideas" },
+      { title: "Muhurat & Calendar", href: "/muhurat" },
+      { title: "2026 Wedding Dates", href: "/muhurat/2026" },
+      { title: "November 2026 Muhurat", href: "/muhurat/2026/november" },
+      { title: "December 2026 Muhurat", href: "/muhurat/2026/december" },
+      { title: "2027 Wedding Dates", href: "/muhurat/2027" },
+      { title: "2028 Wedding Dates", href: "/muhurat/2028" },
     ],
   },
   {
@@ -31,7 +31,7 @@ const menuCategories = [
         href: "/coming-soon/wedding-inspiration-gallery",
       },
       { title: "Real Wedding", href: "/coming-soon/real-wedding" },
-      { title: "Get your Wedding Featured", href: "/get-featured" },
+      { title: "Get your Wedding Featured", href: "/coming-soon/get-featured" },
       { title: "Photo Gallery", href: "/coming-soon/photo-gallery" },
     ],
   },
@@ -61,26 +61,26 @@ const menuCategories = [
     category: "Company",
     items: [
       { title: "About Us", href: "/about-us" },
-      { title: "Careers", href: "/coming-soon/careers" },
       { title: "Contact Us", href: "/contact-us" },
-      { title: "Site Map", href: "/site-map" },
+      { title: "Site Map", href: "/sitemap.xml" },
       { title: "Terms & Conditions", href: "/terms" },
       { title: "Privacy Policy", href: "/privacy" },
       { title: "Cancellation Policy", href: "/cancellation-policy" },
     ],
   },
   {
-    category: "Wedding Invitations",
+    category: "Culture & Tradition",
     items: [
-      {
-        title: "Wedding Card Designs",
-        href: "/coming-soon/wedding-card-designs",
-      },
-      { title: "Save the Date Templates", href: "/save-the-date-templates" },
-      {
-        title: "Invitation Video Templates",
-        href: "/invitation-video-templates",
-      },
+      { title: "Wedding Culture", href: "/wedding-culture" },
+      { title: "Shopping Guide", href: "/shopping-guide" },
+      { title: "Bihar", href: "/wedding-culture/bihar" },
+      { title: "Punjab", href: "/wedding-culture/punjab" },
+      { title: "Rajasthan", href: "/wedding-culture/rajasthan" },
+      { title: "West Bengal", href: "/wedding-culture/west-bengal" },
+      { title: "Tamil Nadu", href: "/wedding-culture/tamil-nadu" },
+      { title: "Kerala", href: "/wedding-culture/kerala" },
+      { title: "Hindu Wedding Culture", href: "/coming-soon/wedding-culture-hindu" },
+      { title: "Sikh Wedding Culture", href: "/coming-soon/wedding-culture-sikh" },
     ],
   },
 ];
@@ -118,9 +118,14 @@ const Footer: React.FC = () => {
       </div>
       <div className="bg-gray-200 py-4 border-t border-gray-300 text-sm text-gray-600">
         <div className="mx-auto md:w-[1300px] flex justify-between items-center">
-          <div className="flex gap-3">
+          <div className="flex gap-3 items-center">
             <div>© 2025</div>
-            <div>Weddin Planner</div>
+            <BrandMark
+              size={18}
+              label="Weddin Planner"
+              textClassName="text-sm text-gray-600"
+              href={null}
+            />
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/terms" className="hover:underline">
@@ -143,9 +148,14 @@ const FooterCompanyInfo: React.FC = () => {
   return (
     <div className="md:flex gap-6 border-b border-gray-300 pb-4 pt-4">
       <div className="basis-6/12 mb-6">
-        <h3 className="text-main-darker mb-3">
-          <span className="text-2xl font-serif">WeddinPlanner.com</span> - Your
-          Personal Wedding Planner
+        <h3 className="text-main-darker mb-3 flex flex-wrap items-center gap-2.5">
+          <BrandMark
+            size={32}
+            label="WeddinPlanner.com"
+            textClassName="text-2xl font-serif"
+            href="/"
+          />
+          <span>- Your Personal Wedding Planner</span>
         </h3>
         <p className="text-gray-700 mb-2">Plan your wedding with Us</p>
         <p className="text-gray-600 md:text-md text-sm">

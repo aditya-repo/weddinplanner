@@ -17,11 +17,28 @@ export const dynamic = "force-dynamic";
 
 import { getArticles } from "@/lib/articles";
 
+function isLikelyMongoConnectError(err: unknown): boolean {
+  const msg = String((err as { message?: unknown } | null)?.message ?? err);
+  if (msg.includes("querySrv") && (msg.includes("ECONNREFUSED") || msg.includes("ENOTFOUND"))) {
+    return true;
+  }
+  if (!err || typeof err !== "object") return false;
+  const e = err as Record<string, unknown>;
+  return (
+    e.name === "MongoServerSelectionError" ||
+    (e.code === "ECONNREFUSED" && e.syscall === "querySrv") ||
+    (e.code === "ENOTFOUND" && e.syscall === "querySrv") ||
+    (e.code === "ETIMEOUT" && (e.syscall === "querySrv" || e.syscall === "connect"))
+  );
+}
+
 async function getLatestArticles() {
   try {
     return await getArticles(true, { limit: 4 });
   } catch (error) {
-    console.error("[getLatestArticles] Error fetching latest articles:", error);
+    if (!isLikelyMongoConnectError(error)) {
+      console.error("[getLatestArticles] Error fetching latest articles:", error);
+    }
     return [];
   }
 }
