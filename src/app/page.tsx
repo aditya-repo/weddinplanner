@@ -7,13 +7,13 @@ import Carousel from "@/ui/reusable/carousel";
 import GroomCard from "@/ui/reusable/groom-card";
 import VendorCatalog from "@/ui/reusable/vendor-catalog";
 import SearchBarDesktop from "@/ui/search/desktop";
-import isMobileDevice from "@/util/isMobileScreen";
 import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Image from "next/image";
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
+// ISR: rebuilt at most every 5 minutes, so the page can be cached.
+export const revalidate = 300;
 
 import { getArticles } from "@/lib/articles";
 
@@ -44,11 +44,11 @@ async function getLatestArticles() {
 }
 
 export default async function Home() {
-  const isMobile = isMobileDevice();
-  const venuecount = (await isMobile) ? 1.1 : 2.6;
-  const popcount = (await isMobile) ? 2.2 : 4.3;
-  const featurecount = (await isMobile) ? 1.2 : 3.2;
-  const blogcount = (await isMobile) ? 1.2 : 3.2;
+  // First-paint slide counts (desktop); each Carousel switches to its mobile count in the browser.
+  const venuecount = 2.6;
+  const popcount = 4.3;
+  const featurecount = 3.2;
+  const blogcount = 3.2;
   const latestArticles = await getLatestArticles();
   return (
     <div>

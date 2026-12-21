@@ -14,6 +14,16 @@ function slugToTitle(slug: string[]): string {
     .join(" ");
 }
 
+export const revalidate = 300;
+/**
+ * Coming-soon placeholders for every unbuilt menu link.
+ * An empty list turns on caching (ISR): each page is rendered on its first
+ * visit, then served from cache and refreshed in the background.
+ */
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const pageName = slug?.length ? slugToTitle(slug) : null;

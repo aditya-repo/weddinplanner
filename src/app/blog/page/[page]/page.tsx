@@ -9,6 +9,15 @@ import { getPaginatedBlogs } from "@/lib/blog-pagination";
 
 export const revalidate = 300; // ISR: 5 minutes
 
+/**
+ * Blog listing pages 2, 3, ...
+ * An empty list turns on caching (ISR): each page is rendered on its first
+ * visit, then served from cache and refreshed in the background.
+ */
+export function generateStaticParams() {
+  return [];
+}
+
 type PageRouteProps = {
   params: Promise<{ page: string }>;
 };

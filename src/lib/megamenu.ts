@@ -29,7 +29,6 @@ function toMegamenuType(doc: IMegamenu): MegamenuType {
   };
 }
 
-import { getSiteUrl } from "@/lib/site-config";
 
 function isLikelyMongoConnectError(err: unknown): boolean {
   const msg = String((err as { message?: unknown } | null)?.message ?? err);
@@ -57,7 +56,6 @@ async function getMegamenuImpl(): Promise<MegamenuType | null> {
 export const getMegamenu = cache(getMegamenuImpl);
 
 async function getMegamenuDataForUIImpl(): Promise<MegamenuDataForUI> {
-  const siteUrl = await getSiteUrl();
   const empty: MegamenuDataForUI = {
     browseByCategory: [],
     trendingCategories: [],
@@ -79,7 +77,7 @@ async function getMegamenuDataForUIImpl(): Promise<MegamenuDataForUI> {
       return {
         id: cat.id ?? item.id,
         name: cat.name ?? item.name,
-        url: `${siteUrl}/blog/${slug}`,
+        url: `/blog/${slug}`,
         order: item.order,
       };
     };
@@ -93,7 +91,7 @@ async function getMegamenuDataForUIImpl(): Promise<MegamenuDataForUI> {
     const trendingBlogs = articles.map((a) => ({
       id: a.id,
       title: a.title,
-      url: `${siteUrl}/blog/${a.slug}`,
+      url: `/blog/${a.slug}`,
     }));
 
     return {

@@ -6,6 +6,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
+export const revalidate = 300;
+/**
+ * Shopping guide topic placeholders.
+ * An empty list turns on caching (ISR): each page is rendered on its first
+ * visit, then served from cache and refreshed in the background.
+ */
+export function generateStaticParams() {
+  return [];
+}
+
 type Props = {
   params: Promise<{ slug: string }>;
 };

@@ -102,6 +102,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export const revalidate = 300;
 
+/**
+ * Blog posts and blog category pages (both live at /blog/<slug>).
+ * An empty list turns on caching (ISR): each page is rendered on its first
+ * visit, then served from cache and refreshed in the background.
+ */
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function BlogSlugPage({ params }: Props) {
   const { slug } = await params;
   const currentPage = 1;

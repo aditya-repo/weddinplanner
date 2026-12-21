@@ -6,7 +6,7 @@ import {
   getArticlesInCategory,
   getArticlesInCategoryCount,
 } from "@/lib/articles";
-import { getSiteUrl } from "@/lib/site-config";
+import { getStaticSiteUrl } from "@/lib/site-config";
 
 export type CategoryType = {
   id: string;
@@ -139,7 +139,7 @@ export async function getCategoryPageData(
   const category = await getCategoryBySlug(slug);
   if (!category) return null;
 
-  const siteUrl = await getSiteUrl();
+  const siteUrl = getStaticSiteUrl();
   const skip = (page - 1) * limit;
   const [categoryArticles, totalArticles] = await Promise.all([
     getArticlesInCategory(category.id, category.slug, category.name, {

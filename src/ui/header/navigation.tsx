@@ -1,21 +1,24 @@
-import { headers } from "next/headers";
-import MobileDetect from "mobile-detect";
 import DesktopView from "./desktop";
 import MobileView from "./mobile";
 import { getWeddingCultureMenu } from "@/lib/wedding-culture";
 
-const getUserAgent = async (): Promise<string> => {
-  const headerList = await headers();
-  return headerList.get("user-agent") || "";
-};
-
+/**
+ * Both headers are rendered and CSS shows one per screen width (md = 768px).
+ * The page HTML is then the same for every visitor, so it can be cached
+ * (ISR and Cloudflare) instead of being rendered per request from the user agent.
+ */
 const Navigation: React.FC = async () => {
-  const userAgent = await getUserAgent();
-  const md = new MobileDetect(userAgent);
-  const isMobile = !!md.mobile();
-  if (!isMobile) return <DesktopView />;
   const cultureMenu = await getWeddingCultureMenu();
-  return <MobileView cultureMenu={cultureMenu} />;
+  return (
+    <>
+      <div className="hidden md:block">
+        <DesktopView />
+      </div>
+      <div className="md:hidden">
+        <MobileView cultureMenu={cultureMenu} />
+      </div>
+    </>
+  );
 };
 
 export default Navigation;
