@@ -3,10 +3,11 @@
 # Flow: GitHub type-checks the code, then connects to the server over SSH,
 # pulls main, installs packages, builds, and reloads the app with PM2.
 #
-# Repository secrets (Settings > Secrets and variables > Actions):
+# Secrets of the DEVELOPMENT environment (Settings > Environments > DEVELOPMENT):
 #   SSH_HOST         server IP or host name
-#   SSH_USER         login user on the server, e.g. ubuntu
+#   SSH_USERNAME     login user on the server, e.g. ubuntu
 #   SSH_PRIVATE_KEY  private key whose public key is in that user's ~/.ssh/authorized_keys
+#   SSH_KNOWN_HOSTS  the server's host key line(s), from: ssh-keyscan -H <host>
 #   SSH_PORT         optional, defaults to 22
 #   APP_DIR          optional, defaults to /var/www/weddinplanner-main
 #
@@ -55,70 +56,91 @@ jobs:
     name: Deploy to server
     needs: check
     runs-on: ubuntu-latest
-    environment: production
+    environment: DEVELOPMENT
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+      SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+      APP_DIR: ${{ secrets.APP_DIR || '/var/www/weddinplanner-main' }}
+      COMMIT: ${{ github.sha }}
     steps:
       - name: Check deploy secrets
         env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           missing=""
           [ -n "$SSH_HOST" ] || missing="$missing SSH_HOST"
-          [ -n "$SSH_USER" ] || missing="$missing SSH_USER"
+          [ -n "$SSH_USERNAME" ] || missing="$missing SSH_USERNAME"
           [ -n "$SSH_PRIVATE_KEY" ] || missing="$missing SSH_PRIVATE_KEY"
+          [ -n "$SSH_KNOWN_HOSTS" ] || missing="$missing SSH_KNOWN_HOSTS"
           if [ -n "$missing" ]; then
-            echo "::error title=Deploy secrets missing::Add these under Settings > Secrets and variables > Actions (repository secrets, or secrets of the 'production' environment):$missing"
+            echo "::error title=Deploy secrets missing::Add these to the DEVELOPMENT environment (Settings > Environments > DEVELOPMENT):$missing"
             exit 1
           fi
           echo "All deploy secrets are set."
 
-      - name: Pull, build and reload over SSH
-        uses: appleboy/ssh-action@v1.2.0
+      - name: Set up SSH key and trusted host key
         env:
-          APP_DIR: ${{ secrets.APP_DIR || '/var/www/weddinplanner-main' }}
-          COMMIT: ${{ github.sha }}
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SSH_PORT || 22 }}
-          envs: APP_DIR,COMMIT
-          command_timeout: 20m
-          script: |
-            set -euo pipefail
-            # Load nvm-installed Node if the server uses nvm.
-            [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          # Fail early with a clear message if the key is malformed.
+          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null \
+            || { echo "::error::SSH_PRIVATE_KEY is not a valid private key (paste the whole file, BEGIN/END lines included)."; exit 1; }
 
-            cd "$APP_DIR"
-            if [ ! -f .env.local ]; then
-              echo "Missing $APP_DIR/.env.local: create it on the server first." >&2
-              exit 1
-            fi
+      - name: Pull, build and reload over SSH
+        timeout-minutes: 20
+        run: |
+          # StrictHostKeyChecking=yes: refuse any server whose key is not in SSH_KNOWN_HOSTS.
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o IdentitiesOnly=yes -o ServerAliveInterval=30 -o ConnectTimeout=20 \
+            "$SSH_USERNAME@$SSH_HOST" \
+            "APP_DIR='$APP_DIR' COMMIT='$COMMIT' bash -s" <<'REMOTE'
+          set -euo pipefail
+          # Load nvm-installed Node if the server uses nvm.
+          [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
 
-            git fetch --prune origin main
-            git reset --hard "$COMMIT"
-
-            # Exact versions from package-lock.json, same as the check job.
-            npm ci --no-audit --no-fund
-            npm run build
-
-            # Reload without downtime, or start it the first time.
-            if pm2 describe weddinplanner-main > /dev/null 2>&1; then
-              pm2 reload weddinplanner-main --update-env
-            else
-              pm2 start npm --name weddinplanner-main -- start
-            fi
-            pm2 save
-
-            # Fail the deploy if the site does not answer.
-            for i in $(seq 1 20); do
-              if curl -fsS -o /dev/null http://127.0.0.1:4000/; then
-                echo "Deployed $COMMIT"
-                exit 0
-              fi
-              sleep 3
-            done
-            echo "Site did not respond on port 4000 after deploy." >&2
-            pm2 logs weddinplanner-main --lines 50 --nostream || true
+          cd "$APP_DIR"
+          if [ ! -f .env.local ]; then
+            echo "Missing $APP_DIR/.env.local: create it on the server first." >&2
             exit 1
+          fi
+
+          git fetch --prune origin main
+          git reset --hard "$COMMIT"
+
+          # Exact versions from package-lock.json, same as the check job.
+          npm ci --no-audit --no-fund
+          npm run build
+
+          # Reload without downtime, or start it the first time.
+          if pm2 describe weddinplanner-main > /dev/null 2>&1; then
+            pm2 reload weddinplanner-main --update-env
+          else
+            pm2 start npm --name weddinplanner-main -- start
+          fi
+          pm2 save
+
+          # Fail the deploy if the site does not answer.
+          for i in $(seq 1 20); do
+            if curl -fsS -o /dev/null http://127.0.0.1:4000/; then
+              echo "Deployed $COMMIT"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Site did not respond on port 4000 after deploy." >&2
+          pm2 logs weddinplanner-main --lines 50 --nostream || true
+          exit 1
+          REMOTE
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
