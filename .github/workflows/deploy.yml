@@ -16,7 +16,7 @@
 #   create /var/www/weddinplanner-main/.env.local with MONGODB_URI,
 #   NEXT_PUBLIC_SITE_URL=https://www.weddinplanner.com and REVALIDATION_SECRET
 #   (the build reads it on the server; it is never stored in GitHub or git).
-#   Put nginx (or another proxy) in front of port 4000.
+#   Put nginx (or another proxy) in front of port 4100.
 
 name: Deploy main-site
 
@@ -120,23 +120,20 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
 
-          # Reload without downtime, or start it the first time.
-          if pm2 describe weddinplanner-main > /dev/null 2>&1; then
-            pm2 reload weddinplanner-main --update-env
-          else
-            pm2 start npm --name weddinplanner-main -- start
-          fi
+          # (Re)start from ecosystem.config.js on port 4100.
+          pm2 delete weddinplanner-main > /dev/null 2>&1 || true
+          pm2 start ecosystem.config.js
           pm2 save
 
           # Fail the deploy if the site does not answer.
           for i in $(seq 1 20); do
-            if curl -fsS -o /dev/null http://127.0.0.1:4000/; then
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4100/)" = "200" ]; then
               echo "Deployed $COMMIT"
               exit 0
             fi
             sleep 3
           done
-          echo "Site did not respond on port 4000 after deploy." >&2
+          echo "Site did not return 200 on port 4100 after deploy." >&2
           pm2 logs weddinplanner-main --lines 50 --nostream || true
           exit 1
           REMOTE
