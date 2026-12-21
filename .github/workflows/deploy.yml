@@ -42,9 +42,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
+      # Exact versions from package-lock.json, never newer or half-published releases.
       - name: Install packages
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Type-check
         run: npx tsc --noEmit
@@ -81,7 +83,8 @@ jobs:
             git fetch --prune origin main
             git reset --hard "$COMMIT"
 
-            npm install --no-audit --no-fund
+            # Exact versions from package-lock.json, same as the check job.
+            npm ci --no-audit --no-fund
             npm run build
 
             # Reload without downtime, or start it the first time.
