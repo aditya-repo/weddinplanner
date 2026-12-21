@@ -385,7 +385,7 @@ export default async function WeddingDates2026Page() {
               />
               <ArticleShare
                 title={PAGE_TITLE}
-                url={`https://www.weddinplanner.com${PAGE_PATH}`}
+                url={`https://weddinplanner.com${PAGE_PATH}`}
                 description={PAGE_DESCRIPTION}
               />
             </div>

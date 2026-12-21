@@ -214,7 +214,7 @@ export default async function MuhuratPage() {
               />
               <ArticleShare
                 title={PAGE_TITLE}
-                url={`https://www.weddinplanner.com${MUHURAT_BASE_PATH}`}
+                url={`https://weddinplanner.com${MUHURAT_BASE_PATH}`}
                 description={PAGE_DESCRIPTION}
               />
             </div>

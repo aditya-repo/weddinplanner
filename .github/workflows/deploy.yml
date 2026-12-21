@@ -14,7 +14,7 @@
 # One-time server setup (Node 20+, git, pm2 installed):
 #   git clone https://github.com/aditya-repo/weddinplanner.git /var/www/weddinplanner-main
 #   create /var/www/weddinplanner-main/.env.local with MONGODB_URI,
-#   NEXT_PUBLIC_SITE_URL=https://www.weddinplanner.com and REVALIDATION_SECRET
+#   NEXT_PUBLIC_SITE_URL=https://weddinplanner.com and REVALIDATION_SECRET
 #   (the build reads it on the server; it is never stored in GitHub or git).
 #   Put nginx (or another proxy) in front of port 4100.
 
