@@ -26,6 +26,7 @@ const menuCategories = [
     category: "Inspiration & Blogs",
     items: [
       { title: "Wedding Blog", href: "/blog" },
+      { title: "E-Invites", href: "/e-invites" },
       {
         title: "Wedding Inspiration Gallery",
         href: "/coming-soon/wedding-inspiration-gallery",

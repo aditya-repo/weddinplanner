@@ -6,13 +6,13 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faHouse,
   faCalendarDays,
-  faChartLine,
+  faEnvelopeOpenText,
   faCartShopping,
   faNewspaper,
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { MUHURAT_BASE_PATH } from "@/lib/muhurat-links";
-import { liveHref } from "@/lib/site-routes";
+import { INVITES_BASE_PATH } from "@/lib/invite-links";
 
 type Tab = {
   label: string;
@@ -35,13 +35,10 @@ const tabs: Tab[] = [
     match: (pathname) => pathname.startsWith(MUHURAT_BASE_PATH),
   },
   {
-    label: "Trending",
-    href: liveHref("/wedding-trends"),
-    icon: faChartLine,
-    match: (pathname) =>
-      pathname.startsWith("/wedding-trends") ||
-      pathname.startsWith("/coming-soon/wedding-trends") ||
-      pathname.startsWith("/real-weddings"),
+    label: "E-Invites",
+    href: INVITES_BASE_PATH,
+    icon: faEnvelopeOpenText,
+    match: (pathname) => pathname.startsWith(INVITES_BASE_PATH),
   },
   {
     label: "Shopping",

@@ -7,6 +7,9 @@ import WeddingCultureParentPage from "@/models/WeddingCultureParentPage";
 import { MUHURAT_BASE_PATH, muhuratMonthPath } from "@/lib/muhurat-links";
 import { MUHURAT_PUBLISH_DATES } from "@/lib/muhurat-article-meta";
 import { getStaticSiteUrl } from "@/lib/site-config";
+import { INVITES_BASE_PATH, inviteCategories, inviteCategoryPath, inviteReligionPath, inviteReligions, inviteTemplatePath } from "@/lib/invite-links";
+import { getInviteTemplates, isInviteNoindex, type InviteTemplateData } from "@/lib/invites";
+import { inviteUrl } from "@/lib/invite-seo-utils";
 
 /** Rebuilt at most once an hour, so new articles appear without a deploy. */
 export const revalidate = 3600;
@@ -121,21 +124,47 @@ async function getDatabaseEntries(): Promise<Entry[]> {
   return entries;
 }
 
+/** E-invites use their own fixed canonical host, so their URLs are built separately. */
+async function getInviteEntries(): Promise<MetadataRoute.Sitemap> {
+  const templates = (await getInviteTemplates()).filter((t) => !isInviteNoindex(t));
+  const listing = (path: string, items: InviteTemplateData[], priority: number) =>
+    items.length
+      ? [{ url: inviteUrl(path), lastModified: latest(items.map((t) => t.updatedAt)), changeFrequency: "weekly" as const, priority }]
+      : [];
+  return [
+    ...listing(INVITES_BASE_PATH, templates, 0.9),
+    ...inviteCategories.flatMap((c) =>
+      listing(inviteCategoryPath(c.slug), templates.filter((t) => t.categorySlugs.includes(c.slug)), 0.8)
+    ),
+    ...inviteReligions.flatMap((r) =>
+      listing(inviteReligionPath(r.slug), templates.filter((t) => t.religionSlugs?.includes(r.slug)), 0.7)
+    ),
+    ...templates.map((t) => ({
+      url: inviteUrl(inviteTemplatePath(t.slug)),
+      lastModified: new Date(t.updatedAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+  ];
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getStaticSiteUrl();
 
   let dbEntries: Entry[] = [];
+  let inviteEntries: MetadataRoute.Sitemap = [];
   try {
-    dbEntries = await getDatabaseEntries();
+    [dbEntries, inviteEntries] = await Promise.all([getDatabaseEntries(), getInviteEntries()]);
   } catch (error) {
     // Still serve the fixed pages if the database is unreachable.
     console.error("[sitemap] failed to load database entries", error);
   }
 
-  return [...STATIC_ENTRIES, ...dbEntries].map((entry) => ({
+  const siteEntries = [...STATIC_ENTRIES, ...dbEntries].map((entry) => ({
     url: `${siteUrl}${entry.path}`,
     ...(entry.lastModified ? { lastModified: new Date(entry.lastModified) } : {}),
     changeFrequency: entry.changeFrequency,
     priority: entry.priority,
   }));
+  return [...siteEntries, ...inviteEntries];
 }

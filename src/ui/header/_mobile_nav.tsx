@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import BrandMark from "@/ui/brand-mark";
 import type { WeddingCultureMenu } from "@/lib/wedding-culture-megamenu";
-import { liveHref } from "@/lib/site-routes";
+// import { liveHref } from "@/lib/site-routes"; // used by Trending
 import {
   MUHURAT_BASE_PATH,
   muhuratMonthHref,
@@ -17,6 +17,13 @@ import {
   shoppingGuideClusters,
   shoppingTopicHref,
 } from "@/lib/shopping-guide";
+import {
+  INVITES_BASE_PATH,
+  inviteCategories,
+  inviteCategoryPath,
+  inviteReligionPath,
+  inviteReligions,
+} from "@/lib/invite-links";
 
 type NavChild = { name: string; link: string };
 type NavSection = {
@@ -49,91 +56,92 @@ const muhuratSections: NavSection[] = [
   },
 ];
 
-const realWeddingsSections: NavSection[] = [
-  {
-    title: "By State/Region",
-    children: [
-      { name: "Bihar Real Weddings", link: liveHref("/wedding-trends/state/bihar") },
-      {
-        name: "North Indian Real Weddings",
-        link: liveHref("/wedding-trends/state/north-indian"),
-      },
-      {
-        name: "South Indian Real Weddings",
-        link: liveHref("/wedding-trends/state/south-indian"),
-      },
-      { name: "Bengali Real Weddings", link: liveHref("/wedding-trends/state/bengali") },
-      {
-        name: "Destination Weddings (India)",
-        link: liveHref("/wedding-trends/state/destination-india"),
-      },
-    ],
-  },
-  {
-    title: "By Theme",
-    children: [
-      {
-        name: "Traditional & Cultural",
-        link: liveHref("/wedding-trends/theme/traditional-cultural"),
-      },
-      {
-        name: "Minimalist/Budget Weddings",
-        link: liveHref("/wedding-trends/theme/minimalist-budget"),
-      },
-      {
-        name: "Royal/Palace Weddings",
-        link: liveHref("/wedding-trends/theme/royal-palace"),
-      },
-      {
-        name: "Beach & Destination",
-        link: liveHref("/wedding-trends/theme/beach-destination"),
-      },
-      {
-        name: "Intimate/Small Weddings",
-        link: liveHref("/wedding-trends/theme/intimate-small"),
-      },
-    ],
-  },
-  {
-    title: "By Budget",
-    children: [
-      {
-        name: "Under ₹5 Lakh Weddings",
-        link: liveHref("/wedding-trends/budget/under-5-lakh"),
-      },
-      { name: "₹5-15 Lakh Weddings", link: liveHref("/wedding-trends/budget/5-15-lakh") },
-      {
-        name: "₹15-30 Lakh Weddings",
-        link: liveHref("/wedding-trends/budget/15-30-lakh"),
-      },
-      {
-        name: "Luxury Weddings (₹30L+)",
-        link: liveHref("/wedding-trends/budget/luxury-30l-plus"),
-      },
-    ],
-  },
-  {
-    title: "By Element",
-    children: [
-      {
-        name: "Real Bridal Looks",
-        link: liveHref("/wedding-trends/element/real-bridal-looks"),
-      },
-      {
-        name: "Real Mandap & Decor",
-        link: liveHref("/wedding-trends/element/real-mandap-decor"),
-      },
-      {
-        name: "Real Mehendi Designs",
-        link: liveHref("/wedding-trends/element/real-mehendi-designs"),
-      },
-      {
-        name: "Real Wedding Videos/Reels",
-        link: liveHref("/wedding-trends/element/real-wedding-videos-reels"),
-      },
-    ],
-  },
-];
+// Hidden until the Trending pages are built
+// const realWeddingsSections: NavSection[] = [
+//   {
+//     title: "By State/Region",
+//     children: [
+//       { name: "Bihar Real Weddings", link: liveHref("/wedding-trends/state/bihar") },
+//       {
+//         name: "North Indian Real Weddings",
+//         link: liveHref("/wedding-trends/state/north-indian"),
+//       },
+//       {
+//         name: "South Indian Real Weddings",
+//         link: liveHref("/wedding-trends/state/south-indian"),
+//       },
+//       { name: "Bengali Real Weddings", link: liveHref("/wedding-trends/state/bengali") },
+//       {
+//         name: "Destination Weddings (India)",
+//         link: liveHref("/wedding-trends/state/destination-india"),
+//       },
+//     ],
+//   },
+//   {
+//     title: "By Theme",
+//     children: [
+//       {
+//         name: "Traditional & Cultural",
+//         link: liveHref("/wedding-trends/theme/traditional-cultural"),
+//       },
+//       {
+//         name: "Minimalist/Budget Weddings",
+//         link: liveHref("/wedding-trends/theme/minimalist-budget"),
+//       },
+//       {
+//         name: "Royal/Palace Weddings",
+//         link: liveHref("/wedding-trends/theme/royal-palace"),
+//       },
+//       {
+//         name: "Beach & Destination",
+//         link: liveHref("/wedding-trends/theme/beach-destination"),
+//       },
+//       {
+//         name: "Intimate/Small Weddings",
+//         link: liveHref("/wedding-trends/theme/intimate-small"),
+//       },
+//     ],
+//   },
+//   {
+//     title: "By Budget",
+//     children: [
+//       {
+//         name: "Under ₹5 Lakh Weddings",
+//         link: liveHref("/wedding-trends/budget/under-5-lakh"),
+//       },
+//       { name: "₹5-15 Lakh Weddings", link: liveHref("/wedding-trends/budget/5-15-lakh") },
+//       {
+//         name: "₹15-30 Lakh Weddings",
+//         link: liveHref("/wedding-trends/budget/15-30-lakh"),
+//       },
+//       {
+//         name: "Luxury Weddings (₹30L+)",
+//         link: liveHref("/wedding-trends/budget/luxury-30l-plus"),
+//       },
+//     ],
+//   },
+//   {
+//     title: "By Element",
+//     children: [
+//       {
+//         name: "Real Bridal Looks",
+//         link: liveHref("/wedding-trends/element/real-bridal-looks"),
+//       },
+//       {
+//         name: "Real Mandap & Decor",
+//         link: liveHref("/wedding-trends/element/real-mandap-decor"),
+//       },
+//       {
+//         name: "Real Mehendi Designs",
+//         link: liveHref("/wedding-trends/element/real-mehendi-designs"),
+//       },
+//       {
+//         name: "Real Wedding Videos/Reels",
+//         link: liveHref("/wedding-trends/element/real-wedding-videos-reels"),
+//       },
+//     ],
+//   },
+// ];
 
 const shoppingGuideSections: NavSection[] = shoppingGuideClusters.map(
   (cluster) => ({
@@ -144,6 +152,17 @@ const shoppingGuideSections: NavSection[] = shoppingGuideClusters.map(
     })),
   })
 );
+
+const eInvitesSections: NavSection[] = [
+  {
+    title: "Category",
+    children: inviteCategories.map((c) => ({ name: c.name, link: inviteCategoryPath(c.slug) })),
+  },
+  {
+    title: "By Religion",
+    children: inviteReligions.map((r) => ({ name: r.name, link: inviteReligionPath(r.slug) })),
+  },
+];
 
 function MobileDropdownSection({ section }: { section: NavSection }) {
   return (
@@ -227,16 +246,24 @@ const MobileNavBar: React.FC<{ cultureMenu?: WeddingCultureMenu }> = ({
         sections={weddingCultureSections}
       />
 
+      {/* Hidden until the Trending pages are built
       <MobileNavGroup
         title="Trending"
         href={liveHref("/wedding-trends")}
         sections={realWeddingsSections}
       />
+      */}
 
       <MobileNavGroup
         title="Shopping Guide"
         href="/shopping-guide"
         sections={shoppingGuideSections}
+      />
+
+      <MobileNavGroup
+        title="E-Invites"
+        href={INVITES_BASE_PATH}
+        sections={eInvitesSections}
       />
 
       <div className="pt-3 pb-2 px-6">

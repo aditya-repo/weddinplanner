@@ -7,6 +7,7 @@ import WeddingCultureMegamenu from "./wedding-culture-megamenu";
 import MuhuratCalendarMegamenu from "./muhurat-calendar-megamenu";
 import RealWeddingsMegamenu from "./real-weddings-megamenu";
 import ShoppingGuideMegamenu from "./shopping-guide-megamenu";
+import EInvitesMegamenu from "./e-invites-megamenu";
 import BrandMark from "@/ui/brand-mark";
 
 const DesktopView: React.FC = () => {
@@ -31,12 +32,12 @@ const DesktopView: React.FC = () => {
         </div>
       </div>
 
-      <div className="w-full bg-main-dark flex justify-between px-10 gap-x-12 text-white h-[58px]">
-        <div className="flex gap-10 relative">
+      <div className="w-full bg-main-dark flex justify-between px-4 lg:px-10 gap-x-12 text-white h-[58px]">
+        <div className="flex gap-4 xl:gap-10 relative">
           <BrandMark
             size={36}
             priority
-            textClassName="text-lg md:text-3xl leading-none"
+            textClassName="text-lg lg:text-2xl xl:text-3xl leading-none"
           />
           <Navbar
             blogMegamenu={<BlogMegamenu />}
@@ -44,6 +45,7 @@ const DesktopView: React.FC = () => {
             muhuratCalendarMegamenu={<MuhuratCalendarMegamenu />}
             realWeddingsMegamenu={<RealWeddingsMegamenu />}
             shoppingGuideMegamenu={<ShoppingGuideMegamenu />}
+            eInvitesMegamenu={<EInvitesMegamenu />}
           />
         </div>
       </div>

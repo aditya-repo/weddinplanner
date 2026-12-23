@@ -12,13 +12,18 @@ const menuItems: { name: string; link: string }[] = [
     name: "Wedding Culture",
     link: "wedding-culture",
   },
-  {
-    name: "Trending",
-    link: "coming-soon/wedding-trends",
-  },
+  // Hidden until the Trending pages are built
+  // {
+  //   name: "Trending",
+  //   link: "coming-soon/wedding-trends",
+  // },
   {
     name: "Shopping Guide",
     link: "shopping-guide",
+  },
+  {
+    name: "E-Invites",
+    link: "e-invites",
   },
   {
     name: "Blogs",
@@ -32,6 +37,7 @@ interface NavbarProps {
   muhuratCalendarMegamenu?: ReactNode;
   realWeddingsMegamenu?: ReactNode;
   shoppingGuideMegamenu?: ReactNode;
+  eInvitesMegamenu?: ReactNode;
 }
 
 const Navbar = ({
@@ -40,6 +46,7 @@ const Navbar = ({
   muhuratCalendarMegamenu,
   realWeddingsMegamenu,
   shoppingGuideMegamenu,
+  eInvitesMegamenu,
 }: NavbarProps) => {
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const isMegamenuOpen = hoveredItem !== null;
@@ -53,11 +60,11 @@ const Navbar = ({
         />
       )}
       <div className="relative">
-        <ul className="flex">
+        <ul className="flex whitespace-nowrap text-xs leading-6 lg:text-base">
           {menuItems.map((item, index) => (
             <li
               key={index}
-              className="group hover:border-b-3 py-4 px-1 md:px-3 lg:px-5"
+              className="group hover:border-b-3 py-4 px-1.5 lg:px-3 xl:px-5"
               onMouseEnter={() => setHoveredItem(item.name)}
               onMouseLeave={() => setHoveredItem(null)}
             >
@@ -82,7 +89,9 @@ const Navbar = ({
                           : item.name === "Shopping Guide" &&
                               shoppingGuideMegamenu
                             ? shoppingGuideMegamenu
-                            : null}
+                            : item.name === "E-Invites" && eInvitesMegamenu
+                              ? eInvitesMegamenu
+                              : null}
                 </div>
               )}
             </li>

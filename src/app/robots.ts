@@ -8,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/coming-soon/", "/api/"],
     },
-    sitemap: `${getStaticSiteUrl()}/sitemap.xml`,
+    sitemap: [`${getStaticSiteUrl()}/sitemap.xml`, `${getStaticSiteUrl()}/video-sitemap.xml`],
   };
 }
