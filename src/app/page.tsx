@@ -1,4 +1,5 @@
 import FeaturedVendor from "@/ui/main-page/featured";
+import HeroBanner from "@/ui/main-page/hero-banner";
 import LatestBlog from "@/ui/main-page/latest-blog";
 import PopularSearch from "@/ui/main-page/pop-search";
 import PopVenue from "@/ui/main-page/pop-venue";
@@ -9,7 +10,6 @@ import VendorCatalog from "@/ui/reusable/vendor-catalog";
 import SearchBarDesktop from "@/ui/search/desktop";
 import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Image from "next/image";
 import Link from "next/link";
 
 // ISR: rebuilt at most every 5 minutes, so the page can be cached.
@@ -54,13 +54,7 @@ export default async function Home() {
     <div>
       <div className="relative">
         <div className="w-full md:h-[500px] h-[360px] relative overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.08)]">
-          <Image
-            src="/bg-hero.webp"
-            alt="banner"
-            className="w-full h-full object-cover"
-            width={1920}
-            height={1080}
-          />
+          <HeroBanner />
         </div>
         <div className="absolute inset-0 flex items-center justify-center w-full pt-12 pb-4">
           <SearchBarDesktop />
