@@ -67,6 +67,8 @@ export interface IInviteTemplate {
   delivery?: IInviteDelivery;
   price?: number;
   salePrice?: number;
+  /** Real end of the offer. After it the price goes back to `price`. */
+  saleEndsAt?: Date;
   currency?: string;
   availability?: InviteAvailability;
   musicCredit?: IInviteMusicCredit;
@@ -154,6 +156,7 @@ const InviteTemplateSchema = new Schema<IInviteTemplate>(
     delivery: { type: InviteDeliverySchema },
     price: { type: Number },
     salePrice: { type: Number },
+    saleEndsAt: { type: Date },
     currency: { type: String, default: "INR" },
     availability: { type: String, enum: ["InStock", "OutOfStock", "PreOrder"] },
     musicCredit: { type: InviteMusicCreditSchema },

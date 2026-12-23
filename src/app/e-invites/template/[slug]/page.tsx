@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   INVITES_BASE_PATH,
-  formatInr,
   getInviteCategory,
   inviteCategoryPath,
   inviteClock,
@@ -13,12 +12,14 @@ import {
   getInviteTemplateBySlug,
   getInviteTemplates,
   getRelatedInviteTemplates,
-  invitePrice,
   toInviteCard,
 } from "@/lib/invites";
 import { generateInviteMetadata, generateInviteStructuredData, jsonLd } from "@/lib/invite-seo-utils";
 import InviteBreadcrumb from "@/ui/invites/invite-breadcrumb";
+import InviteOffer from "@/ui/invites/invite-offer";
 import InviteRow from "@/ui/invites/invite-row";
+import InviteSection from "@/ui/invites/invite-section";
+import InviteVideo from "@/ui/invites/invite-video";
 
 export const revalidate = 300;
 
@@ -44,7 +45,6 @@ export default async function InviteTemplatePage({ params }: Props) {
 
   const productType = inviteProductType(t.categorySlugs);
   const category = getInviteCategory(t.categorySlugs[0]);
-  const price = invitePrice(t);
   const related = await getRelatedInviteTemplates(t);
   const languages = (t.availableLanguages?.length ? t.availableLanguages : [t.language]).map(inviteLanguageName).join(", ");
   const d = t.delivery;
@@ -55,7 +55,7 @@ export default async function InviteTemplatePage({ params }: Props) {
       ? [["Format", `${d.format}, ${d.resolution.replace("x", " × ")} (${d.aspectRatio} vertical)`] as [string, string]]
       : []),
     ["Length", `${Math.round(t.media.durationSeconds)} seconds`],
-    ["Language", languages],
+    ["Sample language", languages],
     ...(t.theme ? [["Theme", t.theme] as [string, string]] : []),
     ...(t.colors?.length ? [["Colours", t.colors.join(", ")] as [string, string]] : []),
     ...(d?.turnaroundHours ? [["Ready in", `${d.turnaroundHours} hours`] as [string, string]] : []),
@@ -79,20 +79,16 @@ export default async function InviteTemplatePage({ params }: Props) {
       />
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-14">
-        <div>
-          <video
-            controls
-            playsInline
-            preload="none"
+        {/* Stays in view while the details scroll; on phones it scrolls away so the text has room. */}
+        <div className="mx-auto w-full max-w-[min(360px,calc((100svh-7rem)*9/16))] self-start md:sticky md:top-4">
+          <InviteVideo
+            src={t.media.previewVideoUrl}
             poster={t.media.thumbnailUrl}
             width={t.media.width}
             height={t.media.height}
-            aria-label={`${t.title} sample video, ${inviteClock(t.media.durationSeconds)}`}
-            className="mx-auto h-auto max-h-[80vh] w-full max-w-[360px] rounded-md bg-black"
-          >
-            <source src={t.media.previewVideoUrl} type="video/mp4" />
-          </video>
-          <p className="mx-auto mt-3 max-w-[360px] text-xs text-gray-500">
+            label={`${t.title} sample video, ${inviteClock(t.media.durationSeconds)}`}
+          />
+          <p className="mt-3 text-xs text-gray-500">
             Watermarked sample. The names, dates and venue shown are fictional.
           </p>
         </div>
@@ -103,23 +99,16 @@ export default async function InviteTemplatePage({ params }: Props) {
           </h1>
           <p className="mt-3 text-lg text-gray-600">{t.shortDescription}</p>
 
-          <p className="mt-5 text-2xl font-semibold text-gray-800">
-            {price ? (
-              <>
-                {formatInr(price)}
-                {t.price && price < t.price && (
-                  <s className="ml-2 text-base font-normal text-gray-500">{formatInr(t.price)}</s>
-                )}
-              </>
-            ) : (
-              <span className="text-lg">Price on request</span>
-            )}
-          </p>
+          {t.price ? (
+            <InviteOffer price={t.price} salePrice={t.salePrice ?? null} saleEndsAt={t.saleEndsAt ?? null} />
+          ) : (
+            <p className="mt-5 text-lg font-semibold text-gray-800">Price on request</p>
+          )}
           <a
             href={orderHref}
             className="mt-4 inline-block w-full max-w-sm rounded bg-main-dark px-6 py-3 text-center font-semibold text-white transition hover:bg-main-darker"
           >
-            {price ? "Order by email" : "Ask for the price"}
+            {t.price ? "Order by email" : "Ask for the price"}
           </a>
 
           <h2 className="mb-2 mt-8 text-lg font-semibold text-gray-800">What is included</h2>
@@ -144,85 +133,83 @@ export default async function InviteTemplatePage({ params }: Props) {
               </ul>
             </>
           )}
+
+          <div className="mt-8 border-t border-gray-200">
+            <InviteSection title="About this design" open>
+              {t.description.split(/\n{2,}/).map((p) => (
+                <p key={p.slice(0, 40)} className="mb-4 leading-relaxed text-gray-700 last:mb-0">
+                  {p}
+                </p>
+              ))}
+            </InviteSection>
+
+            {!!t.slides?.length && (
+              <InviteSection title="Text in the video">
+                <p className="mb-4 text-sm text-gray-500">
+                  Fictional names, dates and venue, shown so you can see where your own details go.
+                </p>
+                <ol className="space-y-5">
+                  {t.slides.map((slide) => (
+                    <li key={slide.order}>
+                      <h3 className="text-sm font-semibold text-main-dark">
+                        {slide.order}. {slide.heading}
+                      </h3>
+                      <p lang={t.language} className="mt-1 whitespace-pre-line text-sm leading-relaxed text-gray-700">
+                        {slide.text}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </InviteSection>
+            )}
+
+            <InviteSection title="How to order">
+              <ol className="list-decimal space-y-2 pl-5 text-gray-700">
+                <li>
+                  Email{" "}
+                  <a href={orderHref} className="text-main-dark underline">
+                    {ORDER_EMAIL}
+                  </a>{" "}
+                  with the template ID {t.templateId}.
+                </li>
+                <li>Send the details for your invitation: {t.customisableFields?.join(", ").toLowerCase()}.</li>
+                <li>After payment, your finished video without the watermark is sent through a private link that expires.</li>
+              </ol>
+            </InviteSection>
+
+            {!!t.faqs?.length && (
+              <InviteSection title="Questions about this design">
+                <dl className="space-y-5">
+                  {t.faqs.map((faq) => (
+                    <div key={faq.question}>
+                      <dt className="font-semibold text-gray-800">{faq.question}</dt>
+                      <dd className="mt-1 text-gray-700">{faq.answer}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </InviteSection>
+            )}
+          </div>
+
+          {t.musicCredit?.title && (
+            <p className="mt-6 text-sm text-gray-600">
+              Music in the sample:{" "}
+              {t.musicCredit.sourceUrl ? (
+                <a href={t.musicCredit.sourceUrl} rel="noopener" target="_blank" className="underline">
+                  {t.musicCredit.title}
+                </a>
+              ) : (
+                t.musicCredit.title
+              )}{" "}
+              by {t.musicCredit.artist}, licensed under{" "}
+              <a href={t.musicCredit.licenseUrl} rel="license noopener" target="_blank" className="underline">
+                {t.musicCredit.license}
+              </a>
+              . Edited: trimmed to the video length with a fade-out.
+            </p>
+          )}
         </div>
       </div>
-
-      <div className="mt-12 grid gap-12 lg:grid-cols-2">
-        <section>
-          <h2 className="mb-3 text-xl font-semibold text-gray-800">About this design</h2>
-          {t.description.split(/\n{2,}/).map((p) => (
-            <p key={p.slice(0, 40)} className="mb-4 leading-relaxed text-gray-700">
-              {p}
-            </p>
-          ))}
-
-          <h2 className="mb-3 mt-8 text-xl font-semibold text-gray-800">How to order</h2>
-          <ol className="list-decimal space-y-2 pl-5 text-gray-700">
-            <li>
-              Email{" "}
-              <a href={orderHref} className="text-main-dark underline">
-                {ORDER_EMAIL}
-              </a>{" "}
-              with the template ID {t.templateId}.
-            </li>
-            <li>Send the details for your invitation: {t.customisableFields?.join(", ").toLowerCase()}.</li>
-            <li>After payment, your finished video without the watermark is sent through a private link that expires.</li>
-          </ol>
-        </section>
-
-        {!!t.slides?.length && (
-          <section>
-            <h2 className="mb-1 text-xl font-semibold text-gray-800">Text in the sample video</h2>
-            <p className="mb-4 text-sm text-gray-500">
-              Fictional names, dates and venue, shown so you can see where your own details go.
-            </p>
-            <ol className="space-y-5">
-              {t.slides.map((slide) => (
-                <li key={slide.order} className="border-l-2 border-main-light pl-4">
-                  <h3 className="text-sm font-semibold text-main-dark">
-                    {slide.order}. {slide.heading}
-                  </h3>
-                  <p lang={t.language} className="mt-1 whitespace-pre-line text-sm leading-relaxed text-gray-700">
-                    {slide.text}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-      </div>
-
-      {!!t.faqs?.length && (
-        <section className="mt-12 max-w-3xl">
-          <h2 className="mb-4 text-xl font-semibold text-gray-800">Questions about this design</h2>
-          <dl className="space-y-5">
-            {t.faqs.map((faq) => (
-              <div key={faq.question}>
-                <dt className="font-semibold text-gray-800">{faq.question}</dt>
-                <dd className="mt-1 text-gray-700">{faq.answer}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-
-      {t.musicCredit?.title && (
-        <p className="mt-10 text-sm text-gray-600">
-          Music:{" "}
-          {t.musicCredit.sourceUrl ? (
-            <a href={t.musicCredit.sourceUrl} rel="noopener" target="_blank" className="underline">
-              {t.musicCredit.title}
-            </a>
-          ) : (
-            t.musicCredit.title
-          )}{" "}
-          by {t.musicCredit.artist}, licensed under{" "}
-          <a href={t.musicCredit.licenseUrl} rel="license noopener" target="_blank" className="underline">
-            {t.musicCredit.license}
-          </a>
-          . Edited: trimmed to the video length with a fade-out.
-        </p>
-      )}
 
       {related.length > 0 && (
         <div className="mt-14 border-t border-gray-200 pt-8">

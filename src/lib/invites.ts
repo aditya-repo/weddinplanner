@@ -2,16 +2,18 @@ import { cache } from "react";
 import connectDB from "@/lib/db";
 import InviteTemplate, { type IInviteTemplate } from "@/models/InviteTemplate";
 import { inviteProductType } from "@/lib/invite-links";
+import { INVITE_ALWAYS_CUSTOMISABLE, INVITE_DEFAULT_OFFER } from "@/lib/invite-offer-config";
 
 /** Plain-JSON template for pages. finalFileKey is never read, so it can never reach the browser. */
 export type InviteTemplateData = Omit<
   IInviteTemplate,
-  "_id" | "finalFileKey" | "relatedTemplateIds" | "createdAt" | "updatedAt" | "media"
+  "_id" | "finalFileKey" | "relatedTemplateIds" | "createdAt" | "updatedAt" | "saleEndsAt" | "media"
 > & {
   id: string;
   relatedIds: string[];
   createdAt: string;
   updatedAt: string;
+  saleEndsAt?: string;
   media: Omit<IInviteTemplate["media"], "uploadDate"> & { uploadDate: string };
 };
 
@@ -42,6 +44,15 @@ const visible = showDrafts ? {} : { published: true };
 function serialize(doc: Record<string, unknown>): InviteTemplateData {
   const { _id, relatedTemplateIds, __v, ...rest } = doc;
   void __v;
+  if (!rest.price) Object.assign(rest, INVITE_DEFAULT_OFFER);
+  rest.customisableFields = [
+    ...new Set([...((rest.customisableFields as string[]) ?? []), ...INVITE_ALWAYS_CUSTOMISABLE]),
+  ];
+  // An offer past its end date no longer counts anywhere: page, cards or structured data.
+  if (rest.saleEndsAt && new Date(rest.saleEndsAt as Date | string).getTime() <= Date.now()) {
+    delete rest.salePrice;
+    delete rest.saleEndsAt;
+  }
   return JSON.parse(
     JSON.stringify({
       ...rest,
@@ -70,7 +81,7 @@ export async function getInviteTemplateBySlug(slug: string) {
 }
 
 /** Hand-picked related templates first, then others of the same main category. */
-export async function getRelatedInviteTemplates(template: InviteTemplateData, limit = 4) {
+export async function getRelatedInviteTemplates(template: InviteTemplateData, limit = 8) {
   const others = (await getInviteTemplates()).filter((t) => t.id !== template.id);
   const picked = template.relatedIds
     .map((id) => others.find((t) => t.id === id))

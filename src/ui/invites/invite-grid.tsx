@@ -40,7 +40,7 @@ export default function InviteGrid({ cards }: { cards: InviteCardData[] }) {
   const languages = [...new Set(cards.map((c) => c.language))];
   const themes = [...new Set(cards.map((c) => c.theme).filter(Boolean))].sort();
   const priceOf = (c: InviteCardData) => c.salePrice || c.price;
-  const hasPrices = cards.some(priceOf);
+  const hasPrices = new Set(cards.map(priceOf)).size > 1;
 
   const shown = cards.filter(
     (c) =>

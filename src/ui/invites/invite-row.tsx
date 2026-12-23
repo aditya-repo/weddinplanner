@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { InviteCard as InviteCardData } from "@/lib/invites";
 import InviteCard from "./invite-card";
+import InviteCarousel from "./invite-carousel";
 
 type Props = { title: string; href?: string; cards: InviteCardData[] };
 
-/** A titled row of templates that scrolls sideways when it does not fit. */
+/** A titled, swipeable row of templates. */
 export default function InviteRow({ title, href, cards }: Props) {
   return (
     <section className="mb-12">
@@ -22,13 +23,11 @@ export default function InviteRow({ title, href, cards }: Props) {
           </span>
         )}
       </h2>
-      <ul className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:gap-5">
+      <InviteCarousel label={title}>
         {cards.slice(0, 8).map((card) => (
-          <li key={card.slug} className="w-[44vw] shrink-0 snap-start sm:w-[220px] lg:w-[270px]">
-            <InviteCard card={card} sizes="(min-width: 1024px) 270px, (min-width: 640px) 220px, 44vw" />
-          </li>
+          <InviteCard key={card.slug} card={card} sizes="(min-width: 1024px) 270px, (min-width: 640px) 36vw, 62vw" />
         ))}
-      </ul>
+      </InviteCarousel>
       {href && cards.length > 4 && (
         <div className="mt-6 text-center">
           <Link

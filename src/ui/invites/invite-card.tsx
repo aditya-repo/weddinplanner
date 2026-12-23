@@ -12,7 +12,7 @@ export default function InviteCard({
   showDescription = false,
 }: Props) {
   return (
-    <Link href={inviteTemplatePath(card.slug)} className="group block">
+    <Link href={inviteTemplatePath(card.slug)} className="group block" draggable={false}>
       <div className="relative aspect-[5/7] overflow-hidden rounded-md bg-main-light">
         <Image
           src={card.thumbnailUrl}

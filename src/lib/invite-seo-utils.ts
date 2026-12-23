@@ -142,6 +142,7 @@ export function generateInviteStructuredData(t: InviteTemplateData): Record<stri
         url,
         price,
         priceCurrency: t.currency || "INR",
+        ...(t.salePrice && t.saleEndsAt ? { priceValidUntil: toIstIso(t.saleEndsAt) } : {}),
         ...(t.availability ? { availability: `https://schema.org/${t.availability}` } : {}),
         seller: { "@type": "Organization", name: INVITE_BRAND, url: INVITE_SITE_URL },
       },
