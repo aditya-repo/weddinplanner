@@ -4,7 +4,7 @@ import Article from "@/models/Article";
 import Category from "@/models/Category";
 import WeddingCultureArticle from "@/models/WeddingCultureArticle";
 import WeddingCultureParentPage from "@/models/WeddingCultureParentPage";
-import { MUHURAT_BASE_PATH, muhuratMonthPath, muhuratMonths2027 } from "@/lib/muhurat-links";
+import { KUNDLI_MATCHING_PATH, MUHURAT_BASE_PATH, muhuratMonthPath, muhuratMonths2027, WEDDING_DATE_FINDER_PATH } from "@/lib/muhurat-links";
 import { MUHURAT_PUBLISH_DATES } from "@/lib/muhurat-article-meta";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import { INVITES_BASE_PATH, inviteCategories, inviteCategoryPath, inviteReligionPath, inviteReligions, inviteTemplatePath } from "@/lib/invite-links";
@@ -51,6 +51,8 @@ const STATIC_ENTRIES: Entry[] = [
     changeFrequency: "monthly",
     priority: 0.8,
   })),
+  { path: KUNDLI_MATCHING_PATH, lastModified: "2026-12-23T10:00:00+05:30", changeFrequency: "monthly", priority: 0.9 },
+  { path: WEDDING_DATE_FINDER_PATH, lastModified: "2026-12-23T10:00:00+05:30", changeFrequency: "monthly", priority: 0.9 },
   { path: "/shopping-guide", changeFrequency: "weekly", priority: 0.7 },
   { path: "/about-us", changeFrequency: "yearly", priority: 0.3 },
   { path: "/contact-us", changeFrequency: "yearly", priority: 0.3 },

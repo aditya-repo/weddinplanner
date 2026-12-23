@@ -7,11 +7,13 @@ import BrandMark from "@/ui/brand-mark";
 import type { WeddingCultureMenu } from "@/lib/wedding-culture-megamenu";
 // import { liveHref } from "@/lib/site-routes"; // used by Trending
 import {
+  KUNDLI_MATCHING_PATH,
   MUHURAT_BASE_PATH,
   muhuratMonthHref,
   muhuratRegionHref,
   muhuratMonths2027,
   muhuratRegions,
+  WEDDING_DATE_FINDER_PATH,
 } from "@/lib/muhurat-links";
 import {
   shoppingGuideClusters,
@@ -32,6 +34,13 @@ type NavSection = {
 };
 
 const muhuratSections: NavSection[] = [
+  {
+    title: "Free Tools",
+    children: [
+      { name: "Kundli Matching", link: KUNDLI_MATCHING_PATH },
+      { name: "Wedding Date Finder", link: WEDDING_DATE_FINDER_PATH },
+    ],
+  },
   {
     title: "By Year",
     children: [

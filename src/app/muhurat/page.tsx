@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import { getArticles } from "@/lib/articles";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import {
   MUHURAT_BASE_PATH,
@@ -17,14 +16,14 @@ import {
   MUHURAT_PUBLISH_DATES,
   type MuhuratArticleMeta,
 } from "@/lib/muhurat-article-meta";
-import Carousel from "@/ui/reusable/carousel";
-import LatestBlog from "@/ui/main-page/latest-blog";
 import ArticleMetaBar from "@/ui/muhurat/article-meta-bar";
 import ArticleShare from "@/ui/muhurat/article-share";
+import DateFinderCard from "@/ui/muhurat/date-finder-card";
 import MuhuratBreadcrumb, {
   hubBreadcrumbs,
 } from "@/ui/muhurat/muhurat-breadcrumb";
 import { MuhuratArticleShell } from "@/ui/muhurat/muhurat-article-sidebar";
+import UpcomingMuhuratSection from "@/ui/muhurat/upcoming-muhurat-section";
 
 const PAGE_TITLE =
   "Wedding Muhurat & Calendar 2026: Auspicious Marriage Dates Guide";
@@ -117,10 +116,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function MuhuratPage() {
+export default function MuhuratPage() {
   const siteUrl = getStaticSiteUrl();
   const canonicalUrl = `${siteUrl}${MUHURAT_BASE_PATH}`;
-  const latestArticles = await getArticles(true, { limit: 6 }).catch(() => []);
 
   return (
     <>
@@ -218,6 +216,10 @@ export default async function MuhuratPage() {
                 url={`https://weddinplanner.com${MUHURAT_BASE_PATH}`}
                 description={PAGE_DESCRIPTION}
               />
+            </div>
+
+            <div className="mb-6">
+              <DateFinderCard />
             </div>
 
             <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
@@ -479,31 +481,8 @@ export default async function MuhuratPage() {
               </p>
             </footer>
 
-            {latestArticles.length > 0 && (
-              <section
-                aria-labelledby="muhurat-latest-blogs"
-                className="border-t border-gray-200 pt-8"
-              >
-                <div className="flex justify-between items-center mb-4">
-                  <h2
-                    id="muhurat-latest-blogs"
-                    className="text-2xl text-main-dark"
-                  >
-                    Latest from the Blog
-                  </h2>
-                  <Link
-                    href="/blog"
-                    className="text-sm text-main-dark hover:underline"
-                  >
-                    View all
-                  </Link>
-                </div>
-                <Carousel desktop={2.4} mobile={1.2} initialSize={3}>
-                  <LatestBlog articles={latestArticles} />
-                </Carousel>
-              </section>
-            )}
           </div>
+          <UpcomingMuhuratSection />
         </MuhuratArticleShell>
       </article>
     </>

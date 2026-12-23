@@ -30,6 +30,8 @@ export const muhuratRegions = [
 ] as const;
 
 export const MUHURAT_BASE_PATH = "/muhurat";
+export const KUNDLI_MATCHING_PATH = "/kundli-matching";
+export const WEDDING_DATE_FINDER_PATH = "/wedding-date-finder";
 
 /** e.g. /muhurat/2026/january */
 export function muhuratMonthPath(year: string | number, monthSlug: string) {

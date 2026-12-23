@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { megamenuColumnBg } from "./megamenu-column-bg";
-import { muhuratMonthHref, muhuratMonths2027 } from "@/lib/muhurat-links";
+import { KUNDLI_MATCHING_PATH, muhuratMonthHref, muhuratMonths2027, WEDDING_DATE_FINDER_PATH } from "@/lib/muhurat-links";
 import { liveHref } from "@/lib/site-routes";
 
 const byYear = [
@@ -50,6 +50,13 @@ export default function MuhuratCalendarMegamenu() {
             <p className="mb-1">{item.name}</p>
           </Link>
         ))}
+        <p className="font-semibold text-main-dark mt-3 mb-0.5">Free Tools</p>
+        <Link href={KUNDLI_MATCHING_PATH} className="hover:underline hover:text-main-dark">
+          <p className="mb-1">Kundli Matching</p>
+        </Link>
+        <Link href={WEDDING_DATE_FINDER_PATH} className="hover:underline hover:text-main-dark">
+          <p className="mb-1">Wedding Date Finder</p>
+        </Link>
       </div>
 
       <div className={`flex flex-col px-5 py-4 ${megamenuColumnBg(1)}`}>

@@ -15,6 +15,8 @@ export const LIVE_PATHS = new Set<string>([
   "/muhurat/2028",
   "/shopping-guide",
   "/e-invites",
+  "/kundli-matching",
+  "/wedding-date-finder",
 ]);
 
 /** Path prefixes whose every sub-path is served by a dynamic route. */

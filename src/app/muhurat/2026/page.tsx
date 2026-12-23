@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import { getArticles } from "@/lib/articles";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import { MUHURAT_BASE_PATH, muhuratMonths2026, muhuratMonthHref } from "@/lib/muhurat-links";
 import {
@@ -10,14 +9,13 @@ import {
   MUHURAT_PUBLISH_DATES,
   type MuhuratArticleMeta,
 } from "@/lib/muhurat-article-meta";
-import Carousel from "@/ui/reusable/carousel";
-import LatestBlog from "@/ui/main-page/latest-blog";
 import ArticleMetaBar from "@/ui/muhurat/article-meta-bar";
 import ArticleShare from "@/ui/muhurat/article-share";
 import MuhuratBreadcrumb, {
   yearBreadcrumbs,
 } from "@/ui/muhurat/muhurat-breadcrumb";
 import { MuhuratArticleShell } from "@/ui/muhurat/muhurat-article-sidebar";
+import UpcomingMuhuratSection from "@/ui/muhurat/upcoming-muhurat-section";
 
 const PAGE_TITLE =
   "2026 Wedding Dates: Complete Vivah Muhurat Calendar for Your Big Day";
@@ -281,10 +279,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function WeddingDates2026Page() {
+export default function WeddingDates2026Page() {
   const siteUrl = getStaticSiteUrl();
   const canonicalUrl = `${siteUrl}${PAGE_PATH}`;
-  const latestArticles = await getArticles(true, { limit: 6 }).catch(() => []);
 
   return (
     <>
@@ -599,31 +596,8 @@ export default async function WeddingDates2026Page() {
               </p>
             </footer>
 
-            {latestArticles.length > 0 && (
-              <section
-                aria-labelledby="wedding-dates-2026-blogs"
-                className="border-t border-gray-200 pt-8"
-              >
-                <div className="flex justify-between items-center mb-4">
-                  <h2
-                    id="wedding-dates-2026-blogs"
-                    className="text-2xl text-main-dark"
-                  >
-                    Latest from the Blog
-                  </h2>
-                  <Link
-                    href="/blog"
-                    className="text-sm text-main-dark hover:underline"
-                  >
-                    View all
-                  </Link>
-                </div>
-                <Carousel desktop={2.4} mobile={1.2} initialSize={3}>
-                  <LatestBlog articles={latestArticles} />
-                </Carousel>
-              </section>
-            )}
           </div>
+          <UpcomingMuhuratSection />
         </MuhuratArticleShell>
       </article>
     </>

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import {
+  KUNDLI_MATCHING_PATH,
   MUHURAT_BASE_PATH,
   muhuratMonthPath,
+  WEDDING_DATE_FINDER_PATH,
 } from "@/lib/muhurat-links";
 
 type SidebarLink = {
@@ -20,6 +22,8 @@ type Props = {
 
 function buildSidebarGroups(currentPath?: string): SidebarGroup[] {
   const guides: SidebarLink[] = [
+    { label: "Free Kundli Matching", href: KUNDLI_MATCHING_PATH },
+    { label: "Wedding Date Finder 2027", href: WEDDING_DATE_FINDER_PATH },
     { label: "Muhurat & Calendar Guide", href: MUHURAT_BASE_PATH },
     { label: "2027 Wedding Dates Calendar", href: `${MUHURAT_BASE_PATH}/2027` },
     { label: "2026 Wedding Dates Calendar", href: `${MUHURAT_BASE_PATH}/2026` },

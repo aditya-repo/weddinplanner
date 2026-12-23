@@ -7,11 +7,11 @@ import {
   faHouse,
   faCalendarDays,
   faEnvelopeOpenText,
-  faCartShopping,
+  faStar,
   faNewspaper,
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { MUHURAT_BASE_PATH } from "@/lib/muhurat-links";
+import { KUNDLI_MATCHING_PATH, MUHURAT_BASE_PATH, WEDDING_DATE_FINDER_PATH } from "@/lib/muhurat-links";
 import { INVITES_BASE_PATH } from "@/lib/invite-links";
 
 type Tab = {
@@ -29,10 +29,10 @@ const tabs: Tab[] = [
     match: (pathname) => pathname === "/",
   },
   {
-    label: "Muhurat",
-    href: MUHURAT_BASE_PATH,
-    icon: faCalendarDays,
-    match: (pathname) => pathname.startsWith(MUHURAT_BASE_PATH),
+    label: "Kundali",
+    href: KUNDLI_MATCHING_PATH,
+    icon: faStar,
+    match: (pathname) => pathname.startsWith(KUNDLI_MATCHING_PATH),
   },
   {
     label: "E-Invites",
@@ -41,10 +41,11 @@ const tabs: Tab[] = [
     match: (pathname) => pathname.startsWith(INVITES_BASE_PATH),
   },
   {
-    label: "Shopping",
-    href: "/shopping-guide",
-    icon: faCartShopping,
-    match: (pathname) => pathname.startsWith("/shopping-guide"),
+    label: "Muhurat",
+    href: MUHURAT_BASE_PATH,
+    icon: faCalendarDays,
+    match: (pathname) =>
+      pathname.startsWith(MUHURAT_BASE_PATH) || pathname.startsWith(WEDDING_DATE_FINDER_PATH),
   },
   {
     label: "Blogs",
