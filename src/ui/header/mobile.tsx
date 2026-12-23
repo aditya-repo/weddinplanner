@@ -7,6 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import MobileNavBar from "./_mobile_nav";
 import MobileCities from "./_mobile_cities";
 import BrandMark from "@/ui/brand-mark";
+import HeaderBrandText from "./header-brand-text";
 import type { WeddingCultureMenu } from "@/lib/wedding-culture-megamenu";
 
 const MobileView: React.FC<{ cultureMenu?: WeddingCultureMenu }> = ({
@@ -71,7 +72,8 @@ const MobileView: React.FC<{ cultureMenu?: WeddingCultureMenu }> = ({
           <BrandMark
             size={32}
             priority
-            textClassName="text-xl py-1 font-[cursive]"
+            label={<HeaderBrandText />}
+            textClassName="flex py-1"
           />
         </div>
 

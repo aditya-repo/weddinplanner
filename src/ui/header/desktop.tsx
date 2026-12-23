@@ -9,6 +9,7 @@ import RealWeddingsMegamenu from "./real-weddings-megamenu";
 import ShoppingGuideMegamenu from "./shopping-guide-megamenu";
 import EInvitesMegamenu from "./e-invites-megamenu";
 import BrandMark from "@/ui/brand-mark";
+import HeaderBrandText from "./header-brand-text";
 
 const DesktopView: React.FC = () => {
   return (
@@ -37,7 +38,8 @@ const DesktopView: React.FC = () => {
           <BrandMark
             size={36}
             priority
-            textClassName="text-lg lg:text-2xl xl:text-3xl leading-none"
+            label={<HeaderBrandText />}
+            textClassName="leading-none"
           />
           <Navbar
             blogMegamenu={<BlogMegamenu />}
