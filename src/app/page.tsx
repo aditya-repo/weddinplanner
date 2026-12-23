@@ -7,7 +7,6 @@ import InviteCard from "@/ui/invites/invite-card";
 import InviteCarousel from "@/ui/invites/invite-carousel";
 import HeroBanner from "@/ui/main-page/hero-banner";
 import LatestBlog from "@/ui/main-page/latest-blog";
-import PopularSearch from "@/ui/main-page/pop-search";
 import UpcomingMuhuratCard, { getUpcomingMuhurats } from "@/ui/main-page/upcoming-muhurat";
 import BrideCard from "@/ui/reusable/bride-card";
 import Carousel from "@/ui/reusable/carousel";
@@ -95,7 +94,6 @@ async function getCultureArticles() {
 
 export default async function Home() {
   // First-paint slide counts (desktop); each Carousel switches to its mobile count in the browser.
-  const popcount = 4.3;
   const blogcount = 3.2;
   const [cultureArticles, invites] = await Promise.all([getCultureArticles(), getHomeInvites()]);
   const muhurats = getUpcomingMuhurats();
@@ -174,15 +172,6 @@ export default async function Home() {
             </h4>
           </div>
           <GroomCard />
-        </div>
-
-        <div className="mt-5 px-4">
-          <h4 className="text-lg text-main-dark font-semibold">
-            Popular Searches
-          </h4>
-          <Carousel desktop={4.3} mobile={1.6} initialSize={popcount}>
-            <PopularSearch />
-          </Carousel>
         </div>
 
         {cultureArticles.length > 0 && (
