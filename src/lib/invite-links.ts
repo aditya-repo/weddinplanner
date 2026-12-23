@@ -4,7 +4,10 @@ export const INVITES_BASE_PATH = "/e-invites";
 export type InviteGroup = {
   slug: string;
   name: string;
+  /** H1 on the page. */
   title: string;
+  /** Title in Google; falls back to `title` plus the brand. */
+  seoTitle?: string;
   description: string;
   intro: string;
 };
@@ -14,8 +17,9 @@ export const inviteCategories: InviteGroup[] = [
     slug: "wedding-card-designs",
     name: "Wedding Card Designs",
     title: "Wedding Card Video Designs",
+    seoTitle: "Wedding Card Video Designs in Hindi & English",
     description:
-      "Wedding card designs that play as a video: painted gardens, palace arches and photo albums with your names, families, events and venue. Watch each sample.",
+      "Wedding card video designs in Hindi and English: garden, palace, caricature and photo album styles. Add your names and share on WhatsApp.",
     intro:
       "These designs follow the order of a printed wedding card, one page at a time, but they move. Each one opens with a blessing, introduces the couple and both families, then lists the events and the venue.",
   },
@@ -23,8 +27,9 @@ export const inviteCategories: InviteGroup[] = [
     slug: "invitation-video-templates",
     name: "Invitation Video Templates",
     title: "Wedding Invitation Video Templates",
+    seoTitle: "Wedding Invitation Video Templates for WhatsApp",
     description:
-      "Animated wedding invitation video templates in vertical 9:16, from moonlit palaces to lotus ponds. Watch the full sample and see every line you can change.",
+      "Animated wedding invitation video templates for WhatsApp: royal palace, baraat, lotus and caricature designs in Hindi and English.",
     intro:
       "Full animated invitations for phones. The scene moves behind the words, so guests see the couple, the programme and the venue in about a minute and a half.",
   },
@@ -32,8 +37,9 @@ export const inviteCategories: InviteGroup[] = [
     slug: "save-the-date-templates",
     name: "Save the Date Templates",
     title: "Save the Date Video Templates",
+    seoTitle: "Save the Date Video Templates for Indian Weddings",
     description:
-      "Save the date video templates for Indian weddings: sunset lakes, rose arches and hot air balloons. Watch the full samples and choose one for your date.",
+      "Save the date video templates for Indian weddings, in Hindi and English. Lake sunsets, Jaipur balloons and red roses, ready for WhatsApp.",
     intro:
       "Send the date before the full invitation is ready. These videos put the couple's names and the wedding date up front, with room for the events and venue if you already know them.",
   },
@@ -41,8 +47,9 @@ export const inviteCategories: InviteGroup[] = [
     slug: "traditional-invitations",
     name: "Traditional Invitations",
     title: "Traditional Hindi Wedding Invitation Videos",
+    seoTitle: "Traditional Hindi Wedding Invitation & Shaadi Card Videos",
     description:
-      "Traditional Hindi wedding invitation videos with Ganesh vandana, shlokas, family names and the full vaivahik karyakram. Watch every sample before choosing.",
+      "Traditional shaadi card videos in Hindi with Ganesh vandana, shlokas, family names and the full programme. Watch each sample in full.",
     intro:
       "Invitations worded the way families have long written them in Hindi: the Ganesh mantra first, then the parents' names, the vaivahik karyakram and the darshanabhilashi list at the close.",
   },
@@ -53,8 +60,9 @@ export const inviteReligions: InviteGroup[] = [
     slug: "hindu",
     name: "Hindu",
     title: "Hindu Wedding Invitation Videos",
+    seoTitle: "Hindu Wedding Invitation Videos in Hindi & English",
     description:
-      "Hindu wedding invitation videos in Hindi and English that open with Lord Ganesha and cover haldi, mehendi, sangeet and the wedding. Watch the full samples.",
+      "Hindu wedding invitation videos with Lord Ganesha, haldi, mehendi, sangeet and the wedding, in Hindi and English. Share on WhatsApp.",
     intro:
       "Every design here begins with an invocation to Lord Ganesha and has space for haldi, mehendi, sangeet and the wedding ceremony. Choose Hindi or English wording by the sample you like.",
   },

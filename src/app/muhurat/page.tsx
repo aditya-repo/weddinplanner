@@ -7,6 +7,7 @@ import { getStaticSiteUrl } from "@/lib/site-config";
 import {
   MUHURAT_BASE_PATH,
   muhuratMonths2026,
+  muhuratMonths2027,
   muhuratMonthHref,
   muhuratRegionHref,
   muhuratRegions,
@@ -318,6 +319,28 @@ export default async function MuhuratPage() {
               <h2 id="explore-by-month" className="text-2xl text-main-dark mb-4">
                 Explore by Month
               </h2>
+              <p className="mb-4">
+                Planning ahead? See the{" "}
+                <Link
+                  href={`${MUHURAT_BASE_PATH}/2027`}
+                  className="text-main-dark font-medium hover:underline"
+                >
+                  full 2027 wedding dates calendar
+                </Link>
+                , or open a month:
+              </p>
+              <ul className="mb-8 grid gap-2 sm:grid-cols-2">
+                {muhuratMonths2027.map((month) => (
+                  <li key={month.slug}>
+                    <Link
+                      href={muhuratMonthHref(2027, month.slug)}
+                      className="text-main-dark hover:underline"
+                    >
+                      {month.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
               <p className="mb-4">
                 Browse detailed auspicious dates and timings for each month of
                 2026:

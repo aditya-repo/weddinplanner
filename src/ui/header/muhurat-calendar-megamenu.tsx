@@ -3,28 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { megamenuColumnBg } from "./megamenu-column-bg";
-import { muhuratMonthHref } from "@/lib/muhurat-links";
+import { muhuratMonthHref, muhuratMonths2027 } from "@/lib/muhurat-links";
 import { liveHref } from "@/lib/site-routes";
 
 const byYear = [
   { name: "2026 Wedding Dates", link: "2026" },
   { name: "2027 Wedding Dates", link: "2027" },
   { name: "2028 Wedding Dates", link: "2028" },
-];
-
-const months2026 = [
-  { name: "January 2026 Muhurat Dates", link: "january" },
-  { name: "February 2026 Muhurat Dates", link: "february" },
-  { name: "March 2026 Muhurat Dates", link: "march" },
-  { name: "April 2026 Muhurat Dates", link: "april" },
-  { name: "May 2026 Muhurat Dates", link: "may" },
-  { name: "June 2026 Muhurat Dates", link: "june" },
-  { name: "July 2026 Muhurat Dates", link: "july" },
-  { name: "August 2026 Muhurat Dates", link: "august" },
-  { name: "September 2026 Muhurat Dates", link: "september" },
-  { name: "October 2026 Muhurat Dates", link: "october" },
-  { name: "November 2026 Muhurat Dates", link: "november" },
-  { name: "December 2026 Muhurat Dates", link: "december" },
 ];
 
 const byRegion = [
@@ -38,14 +23,14 @@ const byRegion = [
 
 const featuredContent = [
   {
+    name: "2027 Wedding Dates",
+    href: "/muhurat/2027",
+    image: "/muhurat/muhurat-main.webp",
+  },
+  {
     name: "2026 Wedding Dates",
     href: "/muhurat/2026",
     image: "/muhurat/muhurat-2026-main.webp",
-  },
-  {
-    name: "November 2026 Muhurat",
-    href: "/muhurat/2026/november",
-    image: "/muhurat/muhurat-nov-main.webp",
   },
 ];
 
@@ -68,11 +53,11 @@ export default function MuhuratCalendarMegamenu() {
       </div>
 
       <div className={`flex flex-col px-5 py-4 ${megamenuColumnBg(1)}`}>
-        <p className="font-semibold text-main-dark mb-0.5">By Month (2026)</p>
-        {months2026.map((item) => (
+        <p className="font-semibold text-main-dark mb-0.5">By Month (2027)</p>
+        {muhuratMonths2027.map((item) => (
           <Link
-            key={item.link}
-            href={muhuratMonthHref(2026, item.link)}
+            key={item.slug}
+            href={muhuratMonthHref(2027, item.slug)}
             className="hover:underline hover:text-main-dark"
           >
             <p className="mb-1">{item.name}</p>

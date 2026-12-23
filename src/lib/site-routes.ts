@@ -18,7 +18,7 @@ export const LIVE_PATHS = new Set<string>([
 ]);
 
 /** Path prefixes whose every sub-path is served by a dynamic route. */
-const LIVE_PREFIXES = ["/blog/", "/wedding-culture/", "/shopping-guide/", "/e-invites/"];
+const LIVE_PREFIXES = ["/blog/", "/muhurat/2027/", "/wedding-culture/", "/shopping-guide/", "/e-invites/"];
 
 export function isLivePath(path: string): boolean {
   return LIVE_PATHS.has(path) || LIVE_PREFIXES.some((p) => path.startsWith(p));

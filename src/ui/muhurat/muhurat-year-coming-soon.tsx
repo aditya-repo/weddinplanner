@@ -9,7 +9,7 @@ type Props = {
 export function generateMuhuratYearComingSoonMetadata(year: string): Metadata {
   return {
     title: `${year} Wedding Dates | Coming Soon | WeddinPlanner`,
-    description: `Auspicious wedding dates and Vivah Muhurat calendar for ${year} is coming soon. Check back later or explore the 2026 muhurat calendar.`,
+    description: `Auspicious wedding dates and Vivah Muhurat calendar for ${year} is coming soon. Check back later or explore the 2027 muhurat calendar.`,
     robots: "noindex, follow",
   };
 }
@@ -31,15 +31,15 @@ export default function MuhuratYearComingSoon({ year }: Props) {
         </h1>
         <p className="text-gray-600 mb-8">
           We&apos;re preparing the complete Vivah Muhurat calendar for {year}.
-          Meanwhile, explore the 2026 wedding dates or browse more muhurat
+          Meanwhile, explore the 2027 wedding dates or browse more muhurat
           guides.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
-            href={`${MUHURAT_BASE_PATH}/2026`}
+            href={`${MUHURAT_BASE_PATH}/2027`}
             className="inline-block rounded-md bg-main-dark px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 transition"
           >
-            View 2026 Wedding Dates
+            View 2027 Wedding Dates
           </Link>
           <Link
             href={MUHURAT_BASE_PATH}

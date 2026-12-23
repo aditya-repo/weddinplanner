@@ -110,6 +110,9 @@ export default async function InviteTemplatePage({ params }: Props) {
           >
             {t.price ? "Order by email" : "Ask for the price"}
           </a>
+          {t.availability === "InStock" && (
+            <p className="mt-2 text-sm text-gray-600">Available to order. Sent digitally, ready to share on WhatsApp.</p>
+          )}
 
           <h2 className="mb-2 mt-8 text-lg font-semibold text-gray-800">What is included</h2>
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">

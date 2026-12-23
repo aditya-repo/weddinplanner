@@ -10,6 +10,7 @@ export const MUHURAT_PUBLISH_DATES = {
   year2026: "2026-07-26T10:00:00+05:30",
   november2026: "2026-07-27T10:00:00+05:30",
   december2026: "2026-07-28T10:00:00+05:30",
+  year2027: "2026-12-23T10:00:00+05:30",
 } as const;
 
 export function formatArticleDate(isoDate: string): string {

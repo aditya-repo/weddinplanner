@@ -15,6 +15,11 @@ export const muhuratMonths2026 = [
   { name: "December 2026 Wedding Dates", slug: "december" },
 ] as const;
 
+export const muhuratMonths2027 = muhuratMonths2026.map((month) => ({
+  name: month.name.replace("2026", "2027"),
+  slug: month.slug,
+}));
+
 export const muhuratRegions = [
   { name: "North Indian Panchang", slug: "north-indian-panchang" },
   { name: "Bihar / Mithila Panchang", slug: "bihar-mithila-panchang" },

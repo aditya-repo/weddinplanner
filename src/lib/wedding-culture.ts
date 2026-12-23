@@ -158,3 +158,23 @@ export async function getRelatedWeddingCulturePages(
   return [...mentioned, ...sameGroup].slice(0, limit);
 }
 
+/** Wedding culture articles featured on the home page, in this order. */
+const HOME_CULTURE_SLUGS = ["punjab", "rajasthan", "maharashtra", "west-bengal", "tamil-nadu"];
+
+export async function getHomeCultureArticles() {
+  await connectDB();
+  const docs = await WeddingCultureArticle.find({ published: true, slug: { $in: HOME_CULTURE_SLUGS } })
+    .select("title slug description excerpt coverImage coverImageAlt createdAt")
+    .lean();
+  return docs
+    .map((doc) => ({
+      id: String(doc._id),
+      title: doc.title,
+      slug: doc.slug,
+      description: doc.excerpt || doc.description || "",
+      coverImage: doc.coverImage || undefined,
+      coverImageAlt: doc.coverImageAlt || undefined,
+      createdAt: new Date(doc.createdAt).toISOString(),
+    }))
+    .sort((a, b) => HOME_CULTURE_SLUGS.indexOf(a.slug) - HOME_CULTURE_SLUGS.indexOf(b.slug));
+}

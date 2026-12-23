@@ -1,8 +1,14 @@
-import FeaturedVendor from "@/ui/main-page/featured";
+import type { Metadata } from "next";
+import { MUHURAT_BASE_PATH } from "@/lib/muhurat-links";
+import { INVITES_BASE_PATH } from "@/lib/invite-links";
+import { INVITE_SITE_URL, jsonLd } from "@/lib/invite-seo-utils";
+import { getInviteTemplates, toInviteCard, type InviteCard as InviteCardData } from "@/lib/invites";
+import InviteCard from "@/ui/invites/invite-card";
+import InviteCarousel from "@/ui/invites/invite-carousel";
 import HeroBanner from "@/ui/main-page/hero-banner";
 import LatestBlog from "@/ui/main-page/latest-blog";
 import PopularSearch from "@/ui/main-page/pop-search";
-import PopVenue from "@/ui/main-page/pop-venue";
+import UpcomingMuhuratCard, { getUpcomingMuhurats } from "@/ui/main-page/upcoming-muhurat";
 import BrideCard from "@/ui/reusable/bride-card";
 import Carousel from "@/ui/reusable/carousel";
 import GroomCard from "@/ui/reusable/groom-card";
@@ -15,7 +21,51 @@ import Link from "next/link";
 // ISR: rebuilt at most every 5 minutes, so the page can be cached.
 export const revalidate = 300;
 
-import { getArticles } from "@/lib/articles";
+const TITLE = "Weddin Planner | Plan Your Wedding";
+const DESCRIPTION =
+  "Plan your wedding with Weddin Planner: digital invitation videos for WhatsApp, shubh muhurat dates, wedding traditions from across India and shopping guides.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: INVITE_SITE_URL },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: INVITE_SITE_URL,
+    siteName: "Weddin Planner",
+    type: "website",
+    images: [{ url: "https://cdn.weddinplanner.com/blogs/1798040970603-home-banner-palace.webp", alt: "Flower-decorated wedding mandap on a lakeside palace terrace at sunset" }],
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
+const siteData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Weddin Planner",
+  alternateName: "weddinplanner.com",
+  url: `${INVITE_SITE_URL}/`,
+};
+
+/** One design from each category in turn, so the first cards show the full range. */
+async function getHomeInvites(limit = 12): Promise<InviteCardData[]> {
+  try {
+    const groups = new Map<string, InviteCardData[]>();
+    for (const t of await getInviteTemplates()) {
+      const key = t.categorySlugs[0];
+      groups.set(key, [...(groups.get(key) ?? []), toInviteCard(t)]);
+    }
+    const lists = [...groups.values()];
+    const longest = Math.max(0, ...lists.map((l) => l.length));
+    return Array.from({ length: longest }, (_, i) => lists.flatMap((l) => l[i] ?? [])).flat().slice(0, limit);
+  } catch (error) {
+    console.error("[getHomeInvites] could not load e-invites", error);
+    return [];
+  }
+}
+
+import { getHomeCultureArticles } from "@/lib/wedding-culture";
 
 function isLikelyMongoConnectError(err: unknown): boolean {
   const msg = String((err as { message?: unknown } | null)?.message ?? err);
@@ -32,12 +82,12 @@ function isLikelyMongoConnectError(err: unknown): boolean {
   );
 }
 
-async function getLatestArticles() {
+async function getCultureArticles() {
   try {
-    return await getArticles(true, { limit: 4 });
+    return await getHomeCultureArticles();
   } catch (error) {
     if (!isLikelyMongoConnectError(error)) {
-      console.error("[getLatestArticles] Error fetching latest articles:", error);
+      console.error("[getCultureArticles] Error fetching wedding culture articles:", error);
     }
     return [];
   }
@@ -45,13 +95,13 @@ async function getLatestArticles() {
 
 export default async function Home() {
   // First-paint slide counts (desktop); each Carousel switches to its mobile count in the browser.
-  const venuecount = 2.6;
   const popcount = 4.3;
-  const featurecount = 3.2;
   const blogcount = 3.2;
-  const latestArticles = await getLatestArticles();
+  const [cultureArticles, invites] = await Promise.all([getCultureArticles(), getHomeInvites()]);
+  const muhurats = getUpcomingMuhurats();
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteData) }} />
       <div className="relative">
         <div className="w-full md:h-[500px] h-[360px] relative overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.08)]">
           <HeroBanner />
@@ -61,14 +111,22 @@ export default async function Home() {
         </div>
       </div>
       <div className="md:mx-auto ml-0  mt-5 max-w-[1300px]">
-        <div className="mt-5 px-4 mb-5">
-          <h4 className="pl-1 text-lg text-main-dark font-semibold">
-            Featured Vendors
-          </h4>
-          <Carousel desktop={3.5} mobile={1.5} initialSize={featurecount}>
-            <FeaturedVendor />
-          </Carousel>
-        </div>
+        {invites.length > 0 && (
+          <section className="mt-5 px-4 mb-8">
+            <div className="flex justify-between items-center mb-3">
+              <h2 className="text-lg text-main-dark font-semibold">Digital Invitation Videos</h2>
+              <Link className="text-main-dark" href={INVITES_BASE_PATH}>
+                View all <span className="sr-only">invitation videos </span>
+                <FontAwesomeIcon icon={faAngleRight} className="h-4" />
+              </Link>
+            </div>
+            <InviteCarousel label="Digital Invitation Videos">
+              {invites.map((card) => (
+                <InviteCard key={card.slug} card={card} sizes="(min-width: 1024px) 300px, (min-width: 640px) 36vw, 62vw" />
+              ))}
+            </InviteCarousel>
+          </section>
+        )}
 
         <div className="px-4 my-5">
           <div className="flex justify-between items-center mb-3">
@@ -83,18 +141,22 @@ export default async function Home() {
           <VendorCatalog />
         </div>
 
-        <div className="px-4 mb-8">
-          <h4 className="text-lg  text-main-dark font-semibold">
-            Popular Venue Searches
-          </h4>
-          <Carousel desktop={2.6} mobile={1.1} initialSize={venuecount}>
-            <PopVenue />
-            <PopVenue />
-            <PopVenue />
-            <PopVenue />
-            <PopVenue />
-          </Carousel>
-        </div>
+        {muhurats.length > 0 && (
+          <section className="px-4 mb-8">
+            <div className="flex justify-between items-center mb-1">
+              <h2 className="text-lg text-main-dark font-semibold">Upcoming Wedding Muhurats</h2>
+              <Link className="text-main-dark" href={MUHURAT_BASE_PATH}>
+                View all <span className="sr-only">wedding muhurats </span>
+                <FontAwesomeIcon icon={faAngleRight} className="h-4" />
+              </Link>
+            </div>
+            <Carousel desktop={3.5} mobile={1.2} initialSize={3.5}>
+              {muhurats.map((month) => (
+                <UpcomingMuhuratCard key={month.slug} month={month} />
+              ))}
+            </Carousel>
+          </section>
+        )}
 
         <div className="px-4 mb-8">
           <div className="flex justify-between items-center mb-3">
@@ -123,18 +185,22 @@ export default async function Home() {
           </Carousel>
         </div>
 
-        <div className="mt-5 mb-20 px-4">
-          <h4 className="text-lg text-main-dark font-semibold">Latest Blogs</h4>
-          {latestArticles.length > 0 ? (
-            <Carousel desktop={3} mobile={1.2} initialSize={blogcount}>
-              <LatestBlog articles={latestArticles} />
-            </Carousel>
-          ) : (
-            <div className="text-gray-500 text-sm py-4">
-              No blog articles available yet.
+        {cultureArticles.length > 0 && (
+          <section className="mt-5 mb-20 px-4">
+            <div className="flex justify-between items-center mb-1">
+              <h2 className="text-lg text-main-dark font-semibold">Top 5 Wedding Cultures</h2>
+              <Link className="text-main-dark" href="/wedding-culture">
+                View all <span className="sr-only">wedding cultures </span>
+                <FontAwesomeIcon icon={faAngleRight} className="h-4" />
+              </Link>
             </div>
-          )}
-        </div>
+            <Carousel desktop={3} mobile={1.2} initialSize={blogcount}>
+              {cultureArticles.map((article) => (
+                <LatestBlog key={article.id} articles={[article]} basePath="/wedding-culture" />
+              ))}
+            </Carousel>
+          </section>
+        )}
       </div>
     </div>
   );

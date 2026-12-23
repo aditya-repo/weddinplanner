@@ -14,9 +14,11 @@ interface IBlogArticle {
 
 interface LatestBlogProps {
     articles: IBlogArticle[]
+    /** Section the articles live in. */
+    basePath?: string
 }
 
-const LatestBlog: React.FC<LatestBlogProps> = ({ articles }) => {
+const LatestBlog: React.FC<LatestBlogProps> = ({ articles, basePath = "/blog" }) => {
     if (!articles || articles.length === 0) {
         return null;
     }
@@ -40,11 +42,11 @@ const LatestBlog: React.FC<LatestBlogProps> = ({ articles }) => {
                             )}
                         </div>
                         <div className="ps-3 py-1.5 pt-1">
-                            <Link href={`/blog/${article.slug}`} className="text-left">
+                            <Link href={`${basePath}/${article.slug}`} className="text-left">
                                 <div className="text-lg text-gray-700 py-2">{article.title}</div>
                                 <p className="text-sm text-gray-500 px-1 line-clamp-2">{article.description}</p>
                                 <h4 className="text-xs text-gray-400 py-3">
-                                    <span>{new Date(article.createdAt).toLocaleDateString()}</span>
+                                    <span>{new Date(article.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}</span>
                                     {article.readingTime && <span className="ml-2">• {article.readingTime} min read</span>}
                                 </h4>
                             </Link>

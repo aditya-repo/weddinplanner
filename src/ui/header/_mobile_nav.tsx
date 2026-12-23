@@ -10,7 +10,7 @@ import {
   MUHURAT_BASE_PATH,
   muhuratMonthHref,
   muhuratRegionHref,
-  muhuratMonths2026,
+  muhuratMonths2027,
   muhuratRegions,
 } from "@/lib/muhurat-links";
 import {
@@ -41,10 +41,10 @@ const muhuratSections: NavSection[] = [
     ],
   },
   {
-    title: "By Month (2026)",
-    children: muhuratMonths2026.map((month) => ({
+    title: "By Month (2027)",
+    children: muhuratMonths2027.map((month) => ({
       name: month.name,
-      link: muhuratMonthHref(2026, month.slug),
+      link: muhuratMonthHref(2027, month.slug),
     })),
   },
   {

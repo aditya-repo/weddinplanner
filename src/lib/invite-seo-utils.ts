@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   INVITES_BASE_PATH,
+  formatInr,
   getInviteCategory,
   inviteCategoryPath,
   inviteLanguageName,
@@ -35,7 +36,6 @@ export function generateInviteMetadata(t: InviteTemplateData): Metadata {
   const title = t.seoTitle || `${t.title} ${inviteProductType(t.categorySlugs)}`;
   const description = t.seoDescription || t.shortDescription;
   const canonical = inviteUrl(inviteTemplatePath(t.slug));
-  const image = t.ogImage || t.media.thumbnailUrl;
   return {
     title,
     description,
@@ -48,45 +48,39 @@ export function generateInviteMetadata(t: InviteTemplateData): Metadata {
       url: canonical,
       siteName: INVITE_BRAND,
       type: "video.other",
-      images: [{ url: image, width: t.media.width, height: t.media.height, alt: t.media.thumbnailAlt }],
+      // The 1200x630 share image comes from opengraph-image.tsx.
       videos: [
         { url: t.media.previewVideoUrl, type: "video/mp4", width: t.media.width, height: t.media.height },
       ],
     },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
 /** Listing pages. Filter and sort query strings share this canonical. */
 export function generateInviteListMetadata(
-  group: Pick<InviteGroup, "title" | "description">,
+  group: Pick<InviteGroup, "title" | "seoTitle" | "description">,
   path: string,
   templates: InviteTemplateData[]
 ): Metadata {
-  const title = `${group.title} | ${INVITE_BRAND}`;
+  const title = group.seoTitle ?? `${group.title} | ${INVITE_BRAND}`;
+  const prices = templates.map(invitePrice).filter((p): p is number => !!p);
+  // Taken from the live price, so it changes by itself when an offer ends.
+  const description = prices.length ? `${group.description} From ${formatInr(Math.min(...prices))}.` : group.description;
   const canonical = inviteUrl(path);
-  const image = templates[0]?.media;
   return {
     title,
-    description: group.description,
+    description,
     robots: templates.length ? "index, follow" : "noindex, follow",
     alternates: { canonical },
     openGraph: {
       title,
-      description: group.description,
+      description,
       url: canonical,
       siteName: INVITE_BRAND,
       type: "website",
-      images: image
-        ? [{ url: image.thumbnailUrl, width: image.width, height: image.height, alt: image.thumbnailAlt }]
-        : undefined,
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: group.description,
-      images: image ? [image.thumbnailUrl] : undefined,
-    },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -100,6 +94,18 @@ function breadcrumbList(crumbs: Crumb[]) {
       position: i + 1,
       name: c.name,
       ...(c.path ? { item: inviteUrl(c.path) } : {}),
+    })),
+  };
+}
+
+/** FAQs that are visible on the same page. */
+export function faqPage(faqs: { question: string; answer: string }[]) {
+  return {
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
     })),
   };
 }
@@ -169,6 +175,7 @@ export function generateInviteStructuredData(t: InviteTemplateData): Record<stri
       { name: t.title },
     ])
   );
+  if (t.faqs?.length) graph.push(faqPage(t.faqs));
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
@@ -177,7 +184,8 @@ export function generateInviteListStructuredData(
   group: Pick<InviteGroup, "title" | "description">,
   path: string,
   templates: InviteTemplateData[],
-  crumbName?: string
+  crumbName?: string,
+  faqs: { question: string; answer: string }[] = []
 ): Record<string, unknown> {
   const url = inviteUrl(path);
   return {
@@ -209,6 +217,7 @@ export function generateInviteListStructuredData(
         crumbName ? { name: "E-Invites", path: INVITES_BASE_PATH } : { name: "E-Invites" },
         ...(crumbName ? [{ name: crumbName }] : []),
       ]),
+      ...(faqs.length ? [faqPage(faqs)] : []),
     ],
   };
 }

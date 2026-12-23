@@ -4,7 +4,7 @@ import Article from "@/models/Article";
 import Category from "@/models/Category";
 import WeddingCultureArticle from "@/models/WeddingCultureArticle";
 import WeddingCultureParentPage from "@/models/WeddingCultureParentPage";
-import { MUHURAT_BASE_PATH, muhuratMonthPath } from "@/lib/muhurat-links";
+import { MUHURAT_BASE_PATH, muhuratMonthPath, muhuratMonths2027 } from "@/lib/muhurat-links";
 import { MUHURAT_PUBLISH_DATES } from "@/lib/muhurat-article-meta";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import { INVITES_BASE_PATH, inviteCategories, inviteCategoryPath, inviteReligionPath, inviteReligions, inviteTemplatePath } from "@/lib/invite-links";
@@ -36,7 +36,7 @@ const latest = (dates: unknown[]): Date | undefined => {
 
 /**
  * Pages that are indexable. Left out on purpose: /coming-soon/*, the
- * placeholder shopping topics, and the noindex 2027/2028 muhurat pages.
+ * placeholder shopping topics, and the noindex 2028 muhurat page.
  */
 const STATIC_ENTRIES: Entry[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
@@ -44,6 +44,13 @@ const STATIC_ENTRIES: Entry[] = [
   { path: `${MUHURAT_BASE_PATH}/2026`, lastModified: MUHURAT_PUBLISH_DATES.year2026, changeFrequency: "weekly", priority: 0.9 },
   { path: muhuratMonthPath(2026, "november"), lastModified: MUHURAT_PUBLISH_DATES.november2026, changeFrequency: "monthly", priority: 0.8 },
   { path: muhuratMonthPath(2026, "december"), lastModified: MUHURAT_PUBLISH_DATES.december2026, changeFrequency: "monthly", priority: 0.8 },
+  { path: `${MUHURAT_BASE_PATH}/2027`, lastModified: MUHURAT_PUBLISH_DATES.year2027, changeFrequency: "weekly", priority: 0.9 },
+  ...muhuratMonths2027.map((month): Entry => ({
+    path: muhuratMonthPath(2027, month.slug),
+    lastModified: MUHURAT_PUBLISH_DATES.year2027,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  })),
   { path: "/shopping-guide", changeFrequency: "weekly", priority: 0.7 },
   { path: "/about-us", changeFrequency: "yearly", priority: 0.3 },
   { path: "/contact-us", changeFrequency: "yearly", priority: 0.3 },

@@ -21,6 +21,7 @@ type Props = {
 function buildSidebarGroups(currentPath?: string): SidebarGroup[] {
   const guides: SidebarLink[] = [
     { label: "Muhurat & Calendar Guide", href: MUHURAT_BASE_PATH },
+    { label: "2027 Wedding Dates Calendar", href: `${MUHURAT_BASE_PATH}/2027` },
     { label: "2026 Wedding Dates Calendar", href: `${MUHURAT_BASE_PATH}/2026` },
     {
       label: "November 2026 Wedding Dates",
@@ -33,7 +34,6 @@ function buildSidebarGroups(currentPath?: string): SidebarGroup[] {
   ];
 
   const comingSoon: SidebarLink[] = [
-    { label: "2027 Wedding Dates", href: `${MUHURAT_BASE_PATH}/2027` },
     { label: "2028 Wedding Dates", href: `${MUHURAT_BASE_PATH}/2028` },
   ];
 
