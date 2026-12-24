@@ -5,29 +5,23 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilePdf, faShareNodes } from "@fortawesome/free-solid-svg-icons";
-import { birthCities, findBirthCity } from "@/lib/kundli/cities";
+import { canSharePdf, downloadFile } from "@/lib/canvas-pdf";
+import { findBirthCity } from "@/lib/kundli/cities";
 import { bandFor, gunas, nakshatras, rashis, type Lang, type Text } from "@/lib/kundli/gunas";
-import type { BirthInput, MangalStatus, MatchOutcome, PersonResult } from "@/lib/kundli/match";
+import type { MangalStatus, MatchOutcome, PersonResult } from "@/lib/kundli/match";
 import { KUNDLI_MATCHING_PATH } from "@/lib/muhurat-links";
+import { BirthCityList, BirthFields, EMPTY_BIRTH, readBirthForm, type BirthErrors, type BirthForm } from "./birth-fields";
 import LanguageToggle from "./language-toggle";
 import ShareButton, { openShareMenu, OUTLINE_BUTTON } from "./share-button";
 
 const WeddingDates = dynamic(() => import("./wedding-dates"));
 
-type PersonForm = { name: string; date: string; time: string; unknownTime: boolean; place: string };
 type PersonKey = "groom" | "bride";
-type Errors = Partial<Record<`${PersonKey}-${"date" | "time" | "place"}`, string>>;
 
-const EMPTY: PersonForm = { name: "", date: "", time: "", unknownTime: false, place: "" };
 const PEOPLE: { key: PersonKey; title: string }[] = [
   { key: "groom", title: "Groom's birth details" },
   { key: "bride", title: "Bride's birth details" },
 ];
-const FIRST_DATE = "1920-01-01";
-
-const INPUT =
-  "mt-1 block w-full min-w-0 rounded-md border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-800 focus:border-main-dark focus:outline-none focus:ring-1 focus:ring-main-dark disabled:bg-gray-100 disabled:text-gray-400";
-
 const COPY = {
   heading: { en: "Your match result", hi: "आपका मिलान परिणाम" },
   outOf: { en: "out of 36 gunas", hi: "36 में से गुण" },
@@ -96,29 +90,6 @@ const MANGAL: Record<MangalStatus, Text> = {
   unknown: { en: "Needs the birth time", hi: "जन्म समय आवश्यक है" },
 };
 
-function todayLocal() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function validate(forms: Record<PersonKey, PersonForm>) {
-  const errors: Errors = {};
-  const read = (key: PersonKey): BirthInput | null => {
-    const f = forms[key];
-    const city = findBirthCity(f.place);
-    if (!f.date) errors[`${key}-date`] = "Enter the date of birth.";
-    else if (f.date < FIRST_DATE || f.date > todayLocal()) errors[`${key}-date`] = "Enter a date from 1920 up to today.";
-    if (!f.unknownTime && !f.time) errors[`${key}-time`] = "Enter the time, or tick the box below.";
-    if (!f.place.trim()) errors[`${key}-place`] = "Enter the place of birth.";
-    else if (!city) errors[`${key}-place`] = "Pick a city from the list. If yours is missing, choose the nearest one.";
-    if (!city || !f.date) return null;
-    return { date: f.date, time: f.unknownTime ? null : f.time, city };
-  };
-  const groom = read("groom");
-  const bride = read("bride");
-  return { errors, groom, bride };
-}
-
 type Props = {
   pageUrl: string;
   /** "match" shows the 36-point result first; "dates" goes straight to wedding dates. */
@@ -126,8 +97,8 @@ type Props = {
 };
 
 export default function KundliMatchingTool({ pageUrl, mode = "match" }: Props) {
-  const [forms, setForms] = useState<Record<PersonKey, PersonForm>>({ groom: EMPTY, bride: EMPTY });
-  const [errors, setErrors] = useState<Errors>({});
+  const [forms, setForms] = useState<Record<PersonKey, BirthForm>>({ groom: EMPTY_BIRTH, bride: EMPTY_BIRTH });
+  const [errors, setErrors] = useState<BirthErrors>({});
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [result, setResult] = useState<MatchOutcome | null>(null);
@@ -139,7 +110,7 @@ export default function KundliMatchingTool({ pageUrl, mode = "match" }: Props) {
     resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [result]);
 
-  const update = (key: PersonKey, change: Partial<PersonForm>) => {
+  const update = (key: PersonKey, change: Partial<BirthForm>) => {
     setForms((prev) => ({ ...prev, [key]: { ...prev[key], ...change } }));
     // An old score must not sit beside changed birth details. A name changes nothing.
     if (!("name" in change)) setResult(null);
@@ -147,7 +118,9 @@ export default function KundliMatchingTool({ pageUrl, mode = "match" }: Props) {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    const { errors: found, groom, bride } = validate(forms);
+    const { errors: groomErrors, birth: groom } = readBirthForm("groom", forms.groom);
+    const { errors: brideErrors, birth: bride } = readBirthForm("bride", forms.bride);
+    const found = { ...groomErrors, ...brideErrors };
     setErrors(found);
     setFailed(false);
     const firstError = Object.keys(found)[0];
@@ -172,7 +145,7 @@ export default function KundliMatchingTool({ pageUrl, mode = "match" }: Props) {
       <form onSubmit={submit} noValidate className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
         <div className="grid gap-8 md:grid-cols-2">
           {PEOPLE.map(({ key, title }) => (
-            <PersonFields
+            <BirthFields
               key={key}
               id={key}
               title={title}
@@ -183,11 +156,7 @@ export default function KundliMatchingTool({ pageUrl, mode = "match" }: Props) {
             />
           ))}
         </div>
-        <datalist id="birth-cities">
-          {birthCities.map((c) => (
-            <option key={c.name} value={c.name} />
-          ))}
-        </datalist>
+        <BirthCityList />
         <button
           type="submit"
           disabled={busy}
@@ -214,106 +183,6 @@ export default function KundliMatchingTool({ pageUrl, mode = "match" }: Props) {
   );
 }
 
-function PersonFields({
-  id,
-  title,
-  showName,
-  value,
-  errors,
-  onChange,
-}: {
-  id: PersonKey;
-  title: string;
-  showName: boolean;
-  value: PersonForm;
-  errors: Errors;
-  onChange: (change: Partial<PersonForm>) => void;
-}) {
-  const field = (name: "date" | "time" | "place") => {
-    const key = `${id}-${name}` as const;
-    return {
-      input: { id: key, "aria-invalid": Boolean(errors[key]), "aria-describedby": errors[key] ? `${key}-error` : undefined },
-      error: errors[key] && (
-        <p id={`${key}-error`} className="mt-1 text-sm text-main-darker">
-          {errors[key]}
-        </p>
-      ),
-    };
-  };
-  const date = field("date");
-  const time = field("time");
-  const place = field("place");
-
-  return (
-    <fieldset className="min-w-0 space-y-4">
-      <legend className="mb-3 text-lg font-semibold text-main-dark">{title}</legend>
-      {showName && (
-        <div>
-          <label htmlFor={`${id}-name`} className="text-sm font-medium text-gray-700">
-            Name <span className="font-normal text-gray-500">(optional, for the PDF report)</span>
-          </label>
-          <input
-            id={`${id}-name`}
-            type="text"
-            autoComplete="off"
-            maxLength={60}
-            value={value.name}
-            onChange={(e) => onChange({ name: e.target.value })}
-            className={INPUT}
-          />
-        </div>
-      )}
-      <div>
-        <label htmlFor={`${id}-date`} className="text-sm font-medium text-gray-700">Date of birth</label>
-        <input
-          type="date"
-          min={FIRST_DATE}
-          value={value.date}
-          onChange={(e) => onChange({ date: e.target.value })}
-          className={INPUT}
-          {...date.input}
-        />
-        {date.error}
-      </div>
-      <div>
-        <label htmlFor={`${id}-time`} className="text-sm font-medium text-gray-700">Time of birth</label>
-        <input
-          type="time"
-          value={value.unknownTime ? "" : value.time}
-          disabled={value.unknownTime}
-          onChange={(e) => onChange({ time: e.target.value })}
-          className={INPUT}
-          {...time.input}
-        />
-        {time.error}
-        <label className="mt-2 flex items-center gap-2 text-sm text-gray-700">
-          <input
-            type="checkbox"
-            checked={value.unknownTime}
-            onChange={(e) => onChange({ unknownTime: e.target.checked })}
-            className="h-4 w-4 accent-main-dark"
-          />
-          I don&apos;t know the time
-        </label>
-      </div>
-      <div>
-        <label htmlFor={`${id}-place`} className="text-sm font-medium text-gray-700">Place of birth</label>
-        <input
-          type="text"
-          list="birth-cities"
-          autoComplete="off"
-          placeholder="Type a city, e.g. Patna"
-          value={value.place}
-          onChange={(e) => onChange({ place: e.target.value })}
-          className={INPUT}
-          {...place.input}
-        />
-        {place.error}
-      </div>
-    </fieldset>
-  );
-}
-
 function DatesResult({ result }: { result: MatchOutcome }) {
   const [lang, setLang] = useState<Lang>("en");
   return (
@@ -337,7 +206,7 @@ function Result({
   pageUrl,
 }: {
   result: MatchOutcome;
-  forms: Record<PersonKey, PersonForm>;
+  forms: Record<PersonKey, BirthForm>;
   pageUrl: string;
 }) {
   const [lang, setLang] = useState<Lang>("en");
@@ -505,20 +374,6 @@ function Result({
       )}
     </section>
   );
-}
-
-function downloadFile(file: File) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-}
-
-/** Phones can share a file directly; many desktop browsers cannot. */
-function canSharePdf() {
-  const sample = new File(["%PDF"], "report.pdf", { type: "application/pdf" });
-  return typeof navigator.canShare === "function" && navigator.canShare({ files: [sample] });
 }
 
 /** "21:10" -> "9:10 PM" */

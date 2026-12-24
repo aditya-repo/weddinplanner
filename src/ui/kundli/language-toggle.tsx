@@ -2,7 +2,7 @@ import type { Lang } from "@/lib/kundli/gunas";
 
 export default function LanguageToggle({ lang, onChange }: { lang: Lang; onChange: (lang: Lang) => void }) {
   return (
-    <div role="group" aria-label="Result language" className="flex overflow-hidden rounded-md border border-main-dark text-sm">
+    <div role="group" aria-label="Result language" className="flex shrink-0 overflow-hidden rounded-md border border-main-dark text-sm">
       {(["en", "hi"] as const).map((l) => (
         <button
           key={l}

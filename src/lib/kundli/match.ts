@@ -119,3 +119,28 @@ export function matchCouple(groom: BirthInput, bride: BirthInput): MatchOutcome 
     bride: describe(brideChart, brides, Boolean(bride.time)),
   };
 }
+
+export type MangalReference = "Lagna" | "Moon" | "Venus";
+export type BirthReading = PersonResult & {
+  /** The house Mars is in, counted from each reference. Null when the time is unknown. */
+  marsHouses: { reference: MangalReference; house: number; counts: boolean }[] | null;
+};
+
+const MANGAL_HOUSES = [1, 2, 4, 7, 8, 12];
+
+/** One person's Moon sign, birth star and Mangal Dosha. */
+export function readBirth(birth: BirthInput): BirthReading {
+  const main = chart(birth, birth.time ?? "12:00");
+  const samples = birth.time ? [main] : SAMPLE_TIMES.map((t) => chart(birth, t));
+  const sign = (longitude: number) => Math.floor(longitude / 30);
+  const mars = sign(main.planets.Mars.longitude);
+  const houseFrom = (reference: MangalReference) => {
+    const from = reference === "Lagna" ? main.ascendant.longitude : main.planets[reference].longitude;
+    const house = ((mars - sign(from) + 12) % 12) + 1;
+    return { reference, house, counts: MANGAL_HOUSES.includes(house) };
+  };
+  return {
+    ...describe(main, samples, Boolean(birth.time)),
+    marsHouses: birth.time ? (["Lagna", "Moon", "Venus"] as const).map(houseFrom) : null,
+  };
+}

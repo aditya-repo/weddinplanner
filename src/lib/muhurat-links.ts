@@ -32,6 +32,20 @@ export const muhuratRegions = [
 export const MUHURAT_BASE_PATH = "/muhurat";
 export const KUNDLI_MATCHING_PATH = "/kundli-matching";
 export const WEDDING_DATE_FINDER_PATH = "/wedding-date-finder";
+export const BIODATA_MAKER_PATH = "/marriage-biodata-maker";
+export const MANGAL_DOSHA_PATH = "/mangal-dosha-calculator";
+export const RASHI_CALCULATOR_PATH = "/rashi-calculator";
+export const NAKSHATRA_CALCULATOR_PATH = "/nakshatra-calculator";
+
+/** Every free tool, in menu order. */
+export const freeTools = [
+  { name: "Kundli Matching", path: KUNDLI_MATCHING_PATH },
+  { name: "Wedding Date Finder", path: WEDDING_DATE_FINDER_PATH },
+  { name: "Marriage Biodata Maker", path: BIODATA_MAKER_PATH },
+  { name: "Mangal Dosha Calculator", path: MANGAL_DOSHA_PATH },
+  { name: "Rashi Calculator", path: RASHI_CALCULATOR_PATH },
+  { name: "Nakshatra Calculator", path: NAKSHATRA_CALCULATOR_PATH },
+];
 
 /** e.g. /muhurat/2026/january */
 export function muhuratMonthPath(year: string | number, monthSlug: string) {
