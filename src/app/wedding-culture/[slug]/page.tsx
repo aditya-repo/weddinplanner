@@ -1,8 +1,9 @@
+import { dmSans } from "@/style/dm-sans";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
+import { jsonLd } from "@/lib/invite-seo-utils";
 import CultureArticleSidebar from "@/ui/culture/culture-article-sidebar";
 import { brandText, SITE_NAME } from "@/lib/brand";
 import { getStaticSiteUrl } from "@/lib/site-config";
@@ -105,22 +106,22 @@ export default async function WeddingCultureSlugPage({ params }: Props) {
 
   return (
     <>
-      <Script
+      <script
         id="wedding-culture-article-schema"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema) }}
       />
-      <Script
+      <script
         id="wedding-culture-article-breadcrumb"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}
       />
       {faqs.length > 0 && (
-        <Script
+        <script
           id="wedding-culture-article-faq-schema"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLd({
               "@context": "https://schema.org",
               "@type": "FAQPage",
               mainEntity: faqs.map((faq) => ({
@@ -135,7 +136,7 @@ export default async function WeddingCultureSlugPage({ params }: Props) {
 
       <div className="mx-auto max-w-[1120px] px-4 mt-4 py-2 pb-16">
       <div className="lg:flex lg:gap-10 lg:items-start">
-      <article className="min-w-0 flex-1 max-w-4xl font-roobert">
+      <article className={`min-w-0 flex-1 max-w-4xl ${dmSans.className}`}>
         <nav aria-label="Breadcrumb" className="mb-4">
           <ol className="flex items-center space-x-2 text-sm text-gray-500">
             <li>

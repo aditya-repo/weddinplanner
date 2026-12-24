@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Script from "next/script";
+import { jsonLd } from "@/lib/invite-seo-utils";
 import Image from "next/image";
 import Link from "next/link";
 import { getArticleBySlug, getRecommendedArticles } from "@/lib/articles";
@@ -134,19 +134,19 @@ export default async function BlogSlugPage({ params }: Props) {
       return (
         <>
           {/* Structured Data (JSON-LD) */}
-          <Script
+          <script
             id="article-structured-data"
             type="application/ld+json"
             dangerouslySetInnerHTML={{
-              __html: JSON.stringify(structuredData),
+              __html: jsonLd(structuredData),
             }}
           />
 
-          <Script
+          <script
             id="article-breadcrumb"
             type="application/ld+json"
             dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
+              __html: jsonLd({
                 "@context": "https://schema.org",
                 "@type": "BreadcrumbList",
                 itemListElement: [
@@ -191,11 +191,11 @@ export default async function BlogSlugPage({ params }: Props) {
           />
 
           {article.faqs && article.faqs.length > 0 && (
-            <Script
+            <script
               id="article-faq-schema"
               type="application/ld+json"
               dangerouslySetInnerHTML={{
-                __html: JSON.stringify({
+                __html: jsonLd({
                   "@context": "https://schema.org",
                   "@type": "FAQPage",
                   mainEntity: article.faqs

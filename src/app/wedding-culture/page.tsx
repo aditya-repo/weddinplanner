@@ -1,7 +1,8 @@
+import { dmSans } from "@/style/dm-sans";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
+import { jsonLd } from "@/lib/invite-seo-utils";
 import CultureArticleSidebar from "@/ui/culture/culture-article-sidebar";
 import { brandText, SITE_NAME } from "@/lib/brand";
 import { getStaticSiteUrl } from "@/lib/site-config";
@@ -47,12 +48,12 @@ export default async function WeddingCulturePage() {
   return (
     <div className="mx-auto max-w-[1120px] px-4 mt-5 py-6 pb-16">
     <div className="lg:flex lg:gap-10 lg:items-start">
-    <div className="min-w-0 flex-1 max-w-4xl font-roobert">
-      <Script
+    <div className={`min-w-0 flex-1 max-w-4xl ${dmSans.className}`}>
+      <script
         id="wedding-culture-parent-breadcrumb"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
@@ -69,11 +70,11 @@ export default async function WeddingCulturePage() {
       />
 
       {faqs && faqs.length > 0 && (
-        <Script
+        <script
           id="wedding-culture-parent-faq-schema"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLd({
               "@context": "https://schema.org",
               "@type": "FAQPage",
               mainEntity: faqs.map((faq) => ({

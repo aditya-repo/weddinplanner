@@ -1,3 +1,4 @@
+import { dmSans } from "@/style/dm-sans";
 import Link from "next/link";
 import {
   KUNDLI_MATCHING_PATH,
@@ -43,7 +44,7 @@ function buildSidebarGroups(currentPath?: string): SidebarGroup[] {
 
   const more: SidebarLink[] = [
     { label: "Wedding Culture", href: "/wedding-culture" },
-    { label: "Real Weddings / Inspiration", href: "/real-weddings" },
+    { label: "E-Invites", href: "/e-invites" },
     { label: "Wedding Blog", href: "/blog" },
   ];
 
@@ -107,7 +108,7 @@ export function MuhuratArticleShell({
   currentPath?: string;
 }) {
   return (
-    <div className="mx-auto max-w-[1120px] px-4 py-8 md:py-12 pb-16 font-roobert">
+    <div className={`mx-auto max-w-[1120px] px-4 py-8 md:py-12 pb-16 ${dmSans.className}`}>
       <div className="lg:flex lg:gap-10 lg:items-start">
         <div className="min-w-0 flex-1 max-w-4xl">{children}</div>
         <MuhuratArticleSidebar currentPath={currentPath} />

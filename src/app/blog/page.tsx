@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import Script from "next/script";
+import { jsonLd } from "@/lib/invite-seo-utils";
 import Pagination from "@/ui/reusable/pagination";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import { getPaginatedBlogs } from "@/lib/blog-pagination";
@@ -57,11 +57,11 @@ export default async function BlogPage() {
 
     return (
       <div className="md:mx-auto ml-0 mt-5 max-w-[1300px] px-4 py-4 pb-16">
-        <Script
+        <script
           id="blog-list-breadcrumb"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLd({
               "@context": "https://schema.org",
               "@type": "BreadcrumbList",
               itemListElement: [

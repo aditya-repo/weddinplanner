@@ -19,6 +19,7 @@ export default function InviteCard({
           alt={card.thumbnailAlt}
           fill
           sizes={sizes}
+          quality={65}
           loading="lazy"
           className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
         />

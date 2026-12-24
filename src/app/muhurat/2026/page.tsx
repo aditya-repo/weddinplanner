@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import Script from "next/script";
+import { jsonLd } from "@/lib/invite-seo-utils";
 import { getStaticSiteUrl } from "@/lib/site-config";
+import LiveLink from "@/ui/reusable/live-link";
 import { MUHURAT_BASE_PATH, muhuratMonths2026, muhuratMonthHref } from "@/lib/muhurat-links";
 import {
   buildArticleJsonLd,
@@ -285,11 +285,11 @@ export default function WeddingDates2026Page() {
 
   return (
     <>
-      <Script
+      <script
         id="muhurat-2026-breadcrumb-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
@@ -316,11 +316,11 @@ export default function WeddingDates2026Page() {
         }}
       />
 
-      <Script
+      <script
         id="muhurat-2026-article-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: jsonLd(
             buildArticleJsonLd({
               title: PAGE_TITLE,
               description: PAGE_DESCRIPTION,
@@ -335,11 +335,11 @@ export default function WeddingDates2026Page() {
         }}
       />
 
-      <Script
+      <script
         id="muhurat-2026-faq-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "FAQPage",
             mainEntity: faqs.map((faq) => ({
@@ -369,6 +369,7 @@ export default function WeddingDates2026Page() {
                 alt={COVER_IMAGE_ALT}
                 width={1200}
                 height={630}
+                sizes="(min-width: 768px) 760px, 100vw"
                 className="w-full h-auto rounded-lg"
                 priority
               />
@@ -456,6 +457,7 @@ export default function WeddingDates2026Page() {
                   alt={MONTH_BY_MONTH_IMAGE_ALT}
                   width={1200}
                   height={630}
+                  sizes="(min-width: 768px) 760px, 100vw"
                   className="w-full h-auto rounded-lg"
                 />
               </figure>
@@ -464,12 +466,12 @@ export default function WeddingDates2026Page() {
                 {monthSections.map((month) => (
                   <div key={month.slug}>
                     <h3 className="text-xl text-main-dark mb-2">
-                      <Link
+                      <LiveLink
                         href={muhuratMonthHref(2026, month.slug)}
                         className="hover:underline"
                       >
                         {month.heading}
-                      </Link>
+                      </LiveLink>
                     </h3>
                     {month.hasDates && month.dates && (
                       <p className="mb-2 text-lg font-semibold text-main-dark tracking-wide">
@@ -485,12 +487,12 @@ export default function WeddingDates2026Page() {
                 Browse individual month guides:{" "}
                 {muhuratMonths2026.map((month, index) => (
                   <span key={month.slug}>
-                    <Link
+                    <LiveLink
                       href={muhuratMonthHref(2026, month.slug)}
                       className="text-main-dark hover:underline"
                     >
                       {month.name.replace(" Wedding Dates", "")}
-                    </Link>
+                    </LiveLink>
                     {index < muhuratMonths2026.length - 1 ? " · " : ""}
                   </span>
                 ))}
@@ -514,6 +516,7 @@ export default function WeddingDates2026Page() {
                   alt={MONTHS_TO_AVOID_IMAGE_ALT}
                   width={1200}
                   height={630}
+                  sizes="(min-width: 768px) 760px, 100vw"
                   className="w-full h-auto rounded-lg"
                 />
               </figure>

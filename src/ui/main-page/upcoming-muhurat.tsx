@@ -32,6 +32,7 @@ export default function UpcomingMuhuratCard({ month }: { month: UpcomingMuhurat 
         alt=""
         width={400}
         height={200}
+        sizes="(min-width: 768px) 370px, 85vw"
         className="h-40 w-full rounded-t-lg object-cover"
       />
       <div className="px-3 py-3">

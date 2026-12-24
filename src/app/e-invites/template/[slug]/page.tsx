@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 import {
   INVITES_BASE_PATH,
   getInviteCategory,
@@ -48,6 +49,9 @@ export default async function InviteTemplatePage({ params }: Props) {
   const related = await getRelatedInviteTemplates(t);
   const languages = (t.availableLanguages?.length ? t.availableLanguages : [t.language]).map(inviteLanguageName).join(", ");
   const d = t.delivery;
+  // The poster is the largest thing on screen: serve a resized copy and fetch it first.
+  const poster = `/_next/image?url=${encodeURIComponent(t.media.thumbnailUrl)}&w=750&q=70`;
+  preload(poster, { as: "image", fetchPriority: "high" });
   const orderHref = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(`E-invite order: ${t.title} (${t.templateId})`)}`;
 
   const included: [string, string][] = [
@@ -83,7 +87,7 @@ export default async function InviteTemplatePage({ params }: Props) {
         <div className="mx-auto w-full max-w-[min(360px,calc((100svh-7rem)*9/16))] self-start md:sticky md:top-4">
           <InviteVideo
             src={t.media.previewVideoUrl}
-            poster={t.media.thumbnailUrl}
+            poster={poster}
             width={t.media.width}
             height={t.media.height}
             label={`${t.title} sample video, ${inviteClock(t.media.durationSeconds)}`}

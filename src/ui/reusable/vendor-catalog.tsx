@@ -30,7 +30,7 @@ const VendorCatalog: React.FC<{ liveSlugs: string[]; showAll?: boolean }> = ({ l
             className="relative h-24 w-24 md:h-40 md:w-40 rounded-full text-center"
             style={{ backgroundColor: item.color }}
           >
-            <Image src={item.imgSrc} alt={item.name.trim()} width={400} height={200} className="rounded-full shadow-lg" />
+            <Image src={item.imgSrc} alt={item.name.trim()} width={400} height={400} sizes="(min-width: 768px) 160px, 96px" className="rounded-full shadow-lg" />
             {!item.live && <ComingSoonBadge />}
           </div>
             <div className="text-gray-700 md:text-lg text-xs mt-2.5 flex justify-center font-semibold">

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import {
   shoppingGuideClusters,
-  shoppingTopicHref,
 } from "@/lib/shopping-guide";
 
 const TITLE = "Indian Wedding Shopping Checklist | Bride, Groom & Decor";
@@ -39,13 +37,9 @@ export default function ShopPage() {
             <p className="text-sm text-gray-600 mb-3">{cluster.description}</p>
             <ul className="space-y-2">
               {cluster.topics.map((item) => (
-                <li key={item.slug}>
-                  <Link
-                    href={shoppingTopicHref(item.slug)}
-                    className="text-gray-600 hover:text-main-dark hover:underline"
-                  >
-                    {item.name}
-                  </Link>
+                // Plain text until the topic pages have content; link with shoppingTopicHref then.
+                <li key={item.slug} className="text-gray-600">
+                  {item.name}
                 </li>
               ))}
             </ul>

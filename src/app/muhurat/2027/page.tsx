@@ -147,6 +147,7 @@ export default function Muhurat2027Page() {
                 alt={COVER_ALT}
                 width={1200}
                 height={630}
+                sizes="(min-width: 768px) 760px, 100vw"
                 className="w-full h-auto rounded-lg"
                 priority
               />
@@ -269,6 +270,7 @@ export default function Muhurat2027Page() {
                   alt="Decorative calendar wheel with a kalash, marigolds and diyas"
                   width={1200}
                   height={630}
+                  sizes="(min-width: 768px) 760px, 100vw"
                   className="w-full h-auto rounded-lg"
                 />
               </figure>

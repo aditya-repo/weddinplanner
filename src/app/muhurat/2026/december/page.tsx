@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
+import { jsonLd } from "@/lib/invite-seo-utils";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import { MUHURAT_BASE_PATH, muhuratMonthPath } from "@/lib/muhurat-links";
 import {
@@ -204,11 +204,11 @@ export default function December2026Page() {
 
   return (
     <>
-      <Script
+      <script
         id="muhurat-december-2026-breadcrumb-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
@@ -241,11 +241,11 @@ export default function December2026Page() {
         }}
       />
 
-      <Script
+      <script
         id="muhurat-december-2026-article-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: jsonLd(
             buildArticleJsonLd({
               title: PAGE_TITLE,
               description: PAGE_DESCRIPTION,
@@ -260,11 +260,11 @@ export default function December2026Page() {
         }}
       />
 
-      <Script
+      <script
         id="muhurat-december-2026-faq-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "FAQPage",
             mainEntity: faqs.map((faq) => ({
@@ -296,6 +296,7 @@ export default function December2026Page() {
                 alt={COVER_IMAGE_ALT}
                 width={1200}
                 height={630}
+                sizes="(min-width: 768px) 760px, 100vw"
                 className="w-full h-auto rounded-lg"
                 priority
               />
@@ -384,6 +385,7 @@ export default function December2026Page() {
                   alt={SUPPORTING_IMAGE_ALT}
                   width={1200}
                   height={630}
+                  sizes="(min-width: 768px) 760px, 100vw"
                   className="w-full h-auto rounded-lg"
                 />
               </figure>

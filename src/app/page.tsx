@@ -39,12 +39,36 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
+const organizationId = `${INVITE_SITE_URL}/#organization`;
+
+/** Address and email as shown on the contact page. */
 const siteData = {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Weddin Planner",
-  alternateName: "weddinplanner.com",
-  url: `${INVITE_SITE_URL}/`,
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: "Weddin Planner",
+      alternateName: "weddinplanner.com",
+      url: `${INVITE_SITE_URL}/`,
+      publisher: { "@id": organizationId },
+    },
+    {
+      "@type": "Organization",
+      "@id": organizationId,
+      name: "Weddin Planner",
+      url: `${INVITE_SITE_URL}/`,
+      logo: `${INVITE_SITE_URL}/logo.png`,
+      email: "support@weddinplanner.com",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "RKS Building, Beur More, Anishabad",
+        addressLocality: "Patna",
+        addressRegion: "Bihar",
+        postalCode: "800002",
+        addressCountry: "IN",
+      },
+    },
+  ],
 };
 
 /** One design from each category in turn, so the first cards show the full range. */

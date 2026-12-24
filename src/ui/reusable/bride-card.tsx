@@ -21,7 +21,7 @@ const BrideCard: React.FC<{ liveSlugs: string[] }> = ({ liveSlugs }) => {
             <div
               className="relative h-40 w-40 md:h-60 md:w-60 text-center"
             >
-              <Image src={item.imgSrc} alt={item.imgAlt} width={400} height={200} className="rounded-lg shadow-lg" />
+              <Image src={item.imgSrc} alt={item.imgAlt} width={400} height={400} sizes="(min-width: 768px) 240px, 160px" className="rounded-lg shadow-lg" />
               {!(item.slug && liveSlugs.includes(item.slug)) && <ComingSoonBadge />}
             </div>
             <div className="text-gray-700 md:text-lg text-xs mt-2.5 flex justify-center font-semibold">

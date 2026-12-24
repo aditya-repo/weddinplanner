@@ -241,6 +241,7 @@ export default async function MuhuratMonth2027Page({ params }: Props) {
                 alt={media.cover.alt}
                 width={1200}
                 height={630}
+                sizes="(min-width: 768px) 760px, 100vw"
                 className="w-full h-auto rounded-lg"
                 priority
               />
@@ -382,6 +383,7 @@ export default async function MuhuratMonth2027Page({ params }: Props) {
                   alt={media.support.alt}
                   width={1200}
                   height={630}
+                  sizes="(min-width: 768px) 760px, 100vw"
                   className="w-full h-auto rounded-lg"
                 />
               </figure>

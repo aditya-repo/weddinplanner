@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
+import { jsonLd } from "@/lib/invite-seo-utils";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import {
   MUHURAT_BASE_PATH,
@@ -17,6 +17,7 @@ import {
   type MuhuratArticleMeta,
 } from "@/lib/muhurat-article-meta";
 import ArticleMetaBar from "@/ui/muhurat/article-meta-bar";
+import LiveLink from "@/ui/reusable/live-link";
 import ArticleShare from "@/ui/muhurat/article-share";
 import DateFinderCard from "@/ui/muhurat/date-finder-card";
 import MuhuratBreadcrumb, {
@@ -122,11 +123,11 @@ export default function MuhuratPage() {
 
   return (
     <>
-      <Script
+      <script
         id="muhurat-breadcrumb-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
@@ -147,11 +148,11 @@ export default function MuhuratPage() {
         }}
       />
 
-      <Script
+      <script
         id="muhurat-article-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: jsonLd(
             buildArticleJsonLd({
               title: PAGE_TITLE,
               description: PAGE_DESCRIPTION,
@@ -166,11 +167,11 @@ export default function MuhuratPage() {
         }}
       />
 
-      <Script
+      <script
         id="muhurat-faq-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "FAQPage",
             mainEntity: faqs.map((faq) => ({
@@ -200,6 +201,7 @@ export default function MuhuratPage() {
                 alt={COVER_IMAGE_ALT}
                 width={1200}
                 height={630}
+                sizes="(min-width: 768px) 760px, 100vw"
                 className="w-full h-auto rounded-lg"
                 priority
               />
@@ -265,6 +267,7 @@ export default function MuhuratPage() {
                   alt={SUPPORTING_IMAGE_ALT}
                   width={1200}
                   height={630}
+                  sizes="(min-width: 768px) 760px, 100vw"
                   className="w-full h-auto rounded-lg"
                 />
               </figure>
@@ -350,12 +353,12 @@ export default function MuhuratPage() {
               <ul className="grid gap-2 sm:grid-cols-2">
                 {muhuratMonths2026.map((month) => (
                   <li key={month.slug}>
-                    <Link
+                    <LiveLink
                       href={muhuratMonthHref(2026, month.slug)}
                       className="text-main-dark hover:underline"
                     >
                       {month.name}
-                    </Link>
+                    </LiveLink>
                   </li>
                 ))}
               </ul>
@@ -372,12 +375,12 @@ export default function MuhuratPage() {
               <ul className="grid gap-2 sm:grid-cols-2">
                 {muhuratRegions.map((region) => (
                   <li key={region.slug}>
-                    <Link
+                    <LiveLink
                       href={muhuratRegionHref(region.slug)}
                       className="text-main-dark hover:underline"
                     >
                       {region.name}
-                    </Link>
+                    </LiveLink>
                   </li>
                 ))}
               </ul>
@@ -393,14 +396,7 @@ export default function MuhuratPage() {
                 availability, family convenience, or simply personal significance
                 — and a growing number opt for <strong>court marriages</strong>{" "}
                 or civil ceremonies without a religious muhurat at all. If this
-                is you, our{" "}
-                <Link
-                  href="/coming-soon/no-muhurat-wedding-planning-guide"
-                  className="text-main-dark hover:underline"
-                >
-                  No-Muhurat Wedding Planning Guide
-                </Link>{" "}
-                covers what to consider instead.
+                is you, pick the date that suits your families and venue best.
               </p>
             </section>
 
@@ -415,26 +411,26 @@ export default function MuhuratPage() {
               <ul className="list-disc pl-6 space-y-2">
                 <li>
                   <Link
-                    href="/coming-soon/wedding-budget-guide-2026"
+                    href="/blog/how-to-plan-a-wedding-under-10lacs-in-india"
                     className="text-main-dark hover:underline"
                   >
-                    Wedding Budget Guide 2026
+                    How to Plan a Wedding Under ₹10 Lakhs
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/coming-soon/wedding-planning-checklist"
+                    href="/shopping-guide"
                     className="text-main-dark hover:underline"
                   >
-                    Wedding Planning Checklist
+                    Wedding Shopping Checklist
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/coming-soon/wedding-season-overview-2026"
+                    href="/wedding-date-finder"
                     className="text-main-dark hover:underline"
                   >
-                    Wedding Season Overview 2026
+                    Wedding Date Finder by Date of Birth
                   </Link>
                 </li>
               </ul>

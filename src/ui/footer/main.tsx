@@ -19,7 +19,8 @@ const menuCategories = [
       { title: "November 2026 Muhurat", href: "/muhurat/2026/november" },
       { title: "December 2026 Muhurat", href: "/muhurat/2026/december" },
       { title: "2027 Wedding Dates", href: "/muhurat/2027" },
-      { title: "2028 Wedding Dates", href: "/muhurat/2028" },
+      { title: "Wedding Date Finder", href: "/wedding-date-finder" },
+      { title: "Kundli Matching", href: "/kundli-matching" },
     ],
   },
   {
@@ -27,35 +28,17 @@ const menuCategories = [
     items: [
       { title: "Wedding Blog", href: "/blog" },
       { title: "E-Invites", href: "/e-invites" },
-      {
-        title: "Wedding Inspiration Gallery",
-        href: "/coming-soon/wedding-inspiration-gallery",
-      },
-      { title: "Real Wedding", href: "/coming-soon/real-wedding" },
-      { title: "Get your Wedding Featured", href: "/coming-soon/get-featured" },
-      { title: "Photo Gallery", href: "/coming-soon/photo-gallery" },
+      { title: "Shopping Guide", href: "/shopping-guide" },
     ],
   },
   {
-    category: "Bridal & Groom",
+    category: "Wedding Invitations",
     items: [
-      { title: "Bridal Wear", href: "/coming-soon/bridal-wear" },
-      { title: "Wedding Jewellery", href: "/coming-soon/wedding-jewellery" },
-      {
-        title: "Bridal Makeup & Hair",
-        href: "/coming-soon/bridal-makeup-hair",
-      },
-      { title: "Wedding Decor", href: "/coming-soon/wedding-decor" },
-      {
-        title: "Wedding Photography",
-        href: "/coming-soon/wedding-photography",
-      },
-      { title: "Groom Wear", href: "/coming-soon/groom-wear" },
-      {
-        title: "Wedding Accessories",
-        href: "/coming-soon/wedding-accessories",
-      },
-      { title: "Mehendi Designs", href: "/coming-soon/mehendi-designs" },
+      { title: "Wedding Card Designs", href: "/e-invites/wedding-card-designs" },
+      { title: "Invitation Videos", href: "/e-invites/invitation-video-templates" },
+      { title: "Save the Date Videos", href: "/e-invites/save-the-date-templates" },
+      { title: "Traditional Invitations", href: "/e-invites/traditional-invitations" },
+      { title: "Hindu Wedding Invitations", href: "/e-invites/religion/hindu" },
     ],
   },
   {
@@ -73,15 +56,14 @@ const menuCategories = [
     category: "Culture & Tradition",
     items: [
       { title: "Wedding Culture", href: "/wedding-culture" },
-      { title: "Shopping Guide", href: "/shopping-guide" },
       { title: "Bihar", href: "/wedding-culture/bihar" },
       { title: "Punjab", href: "/wedding-culture/punjab" },
       { title: "Rajasthan", href: "/wedding-culture/rajasthan" },
       { title: "West Bengal", href: "/wedding-culture/west-bengal" },
       { title: "Tamil Nadu", href: "/wedding-culture/tamil-nadu" },
       { title: "Kerala", href: "/wedding-culture/kerala" },
-      { title: "Hindu Wedding Culture", href: "/coming-soon/wedding-culture-hindu" },
-      { title: "Sikh Wedding Culture", href: "/coming-soon/wedding-culture-sikh" },
+      { title: "Gujarat", href: "/wedding-culture/gujarat" },
+      { title: "Maharashtra", href: "/wedding-culture/maharashtra" },
     ],
   },
 ];

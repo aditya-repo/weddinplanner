@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
+import { jsonLd } from "@/lib/invite-seo-utils";
 import Pagination from "@/ui/reusable/pagination";
 import type { CategoryPageData, CategoryPageArticle } from "@/lib/categories";
 
@@ -21,11 +21,11 @@ export default function BlogCategoryView({ data, slug, siteUrl }: Props) {
   return (
     <div className="min-h-screen bg-main-lighter">
       <div className="md:mx-auto ml-0 mt-5 max-w-[1300px] px-4 py-4 pb-16 font-serif">
-        <Script
+        <script
           id="blog-category-collection-page"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLd({
               "@context": "https://schema.org",
               "@type": "CollectionPage",
               name: categoryName,
@@ -42,11 +42,11 @@ export default function BlogCategoryView({ data, slug, siteUrl }: Props) {
           }}
         />
 
-        <Script
+        <script
           id="blog-category-breadcrumb"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLd({
               "@context": "https://schema.org",
               "@type": "BreadcrumbList",
               itemListElement: [
