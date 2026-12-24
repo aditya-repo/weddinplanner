@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
+import { comingSoonPath } from "@/lib/site-routes";
 
 const category = [
   { name: "Sherwani or Suits", link: "/venues", color: "#f6b896", imgSrc: "/groom-suit.webp", imgAlt: "Sherwani or Suits" },
-  { name: "Salons for Men", link: "/photographers", color: "#d4bbd0", imgSrc: "/groom-salon.avif", imgAlt: "Salons for Men" },
-  { name: "Horses on Hire", link: "/bridal-makeup", color: "#e5d3bd", imgSrc: "/groom-horse.webp", imgAlt: "Horses on Hire" },
+  { name: "Salons for Men", link: comingSoonPath("/salons-for-men"), color: "#d4bbd0", imgSrc: "/groom-salon.avif", imgAlt: "Salons for Men" },
+  { name: "Horses on Hire", link: comingSoonPath("/horses-on-hire"), color: "#e5d3bd", imgSrc: "/groom-horse.webp", imgAlt: "Horses on Hire" },
   { name: "Bachelor Parties ", link: "/vendors", color: "#dfb2ad", imgSrc: "/groom-treat.avif", imgAlt: "Bachelor Parties" },
 ];
 

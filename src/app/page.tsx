@@ -20,9 +20,9 @@ import Link from "next/link";
 // ISR: rebuilt at most every 5 minutes, so the page can be cached.
 export const revalidate = 300;
 
-const TITLE = "Weddin Planner | Plan Your Wedding";
+const TITLE = "Indian Wedding Planning Tools & Video Invites | Weddin Planner";
 const DESCRIPTION =
-  "Plan your wedding with Weddin Planner: digital invitation videos for WhatsApp, shubh muhurat dates, wedding traditions from across India and shopping guides.";
+  "Indian wedding planning tools in one place: find a wedding date, explore traditions from across India and choose a video invitation to share on WhatsApp.";
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -26,7 +26,7 @@ import { MuhuratArticleShell } from "@/ui/muhurat/muhurat-article-sidebar";
 import UpcomingMuhuratSection from "@/ui/muhurat/upcoming-muhurat-section";
 
 const PAGE_TITLE =
-  "Wedding Muhurat & Calendar 2026: Auspicious Marriage Dates Guide";
+  "Wedding Muhurat Calendar 2026: Auspicious Marriage Dates Guide";
 const PAGE_DESCRIPTION =
   "Find Vivah Muhurat and auspicious wedding dates in 2026. Month-wise Panchang guide, regional traditions, and expert tips for choosing the right Hindu marriage date in India.";
 

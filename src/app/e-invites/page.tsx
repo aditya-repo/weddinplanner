@@ -11,9 +11,9 @@ export const revalidate = 300;
 
 const page = {
   title: "Digital Wedding Invitation Videos",
-  seoTitle: "Digital Wedding Invitation Cards & Videos for WhatsApp",
+  seoTitle: "Digital Wedding Invitations India | Videos for WhatsApp",
   description:
-    "Digital wedding invitation videos in Hindi and English: shaadi cards, save the dates and caricature e-invites to share on WhatsApp.",
+    "Digital wedding invitations for India, made as videos in Hindi and English: shaadi cards, save the dates and caricature e-invites to share on WhatsApp.",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
