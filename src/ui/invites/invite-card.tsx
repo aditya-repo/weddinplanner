@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { InviteCard as InviteCardData } from "@/lib/invites";
-import { formatInr, inviteClock, inviteTemplatePath } from "@/lib/invite-links";
+import { discountPercent, formatInr, inviteClock, inviteLanguageName } from "@/lib/invite-links";
+
+/** More would push the price down; the detail page lists them all. */
+const MAX_PILLS = 3;
 
 type Props = { card: InviteCardData; sizes?: string; showDescription?: boolean };
 
@@ -11,8 +14,10 @@ export default function InviteCard({
   sizes = "(min-width: 1024px) 290px, (min-width: 640px) 33vw, 50vw",
   showDescription = false,
 }: Props) {
+  const names = card.languages.map(inviteLanguageName);
+  const pills = names.length > MAX_PILLS ? [...names.slice(0, MAX_PILLS - 1), `+${names.length - MAX_PILLS + 1} more`] : names;
   return (
-    <Link href={inviteTemplatePath(card.slug)} className="group block" draggable={false}>
+    <Link href={card.path} className="group block" draggable={false}>
       <div className="relative aspect-[5/7] overflow-hidden rounded-md bg-main-light">
         <Image
           src={card.thumbnailUrl}
@@ -32,11 +37,22 @@ export default function InviteCard({
       <h3 className="mt-3 text-base font-semibold text-gray-800 group-hover:text-main-dark">
         {card.title}
       </h3>
+      <p className="my-1.5 flex flex-wrap gap-1.5">
+        <span className="sr-only">Available in </span>
+        {pills.map((name) => (
+          <span key={name} className="rounded-full border border-main-dark/30 bg-main-light px-2 py-0.5 text-xs text-main-darker">
+            {name}
+          </span>
+        ))}
+      </p>
       {(card.salePrice || card.price) && (
-        <p className="text-sm font-semibold text-gray-800">
+        <p className="flex flex-wrap items-baseline gap-x-1.5 text-sm font-semibold text-gray-800">
           {formatInr(card.salePrice || card.price || 0)}
           {card.salePrice && card.price && card.price > card.salePrice && (
-            <s className="ml-1.5 font-normal text-gray-500">{formatInr(card.price)}</s>
+            <>
+              <s className="font-normal text-gray-500">{formatInr(card.price)}</s>
+              <span className="text-main-dark">{discountPercent(card.price, card.salePrice)}% off</span>
+            </>
           )}
         </p>
       )}

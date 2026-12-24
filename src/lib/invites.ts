@@ -1,8 +1,9 @@
 import { cache } from "react";
 import connectDB from "@/lib/db";
 import InviteTemplate, { type IInviteTemplate } from "@/models/InviteTemplate";
-import { inviteProductType } from "@/lib/invite-links";
-import { INVITE_ALWAYS_CUSTOMISABLE, INVITE_DEFAULT_OFFER } from "@/lib/invite-offer-config";
+import { compareInviteLanguages, inviteProductType, inviteTemplatePath } from "@/lib/invite-links";
+import { getInviteVersionLinks, type InviteVersionLink } from "@/lib/invite-versions";
+import { INVITE_ALWAYS_CUSTOMISABLE, INVITE_DEFAULT_OFFER, INVITE_ORDER_LANGUAGES } from "@/lib/invite-offer-config";
 
 /** Plain-JSON template for pages. finalFileKey is never read, so it can never reach the browser. */
 export type InviteTemplateData = Omit<
@@ -10,21 +11,31 @@ export type InviteTemplateData = Omit<
   "_id" | "finalFileKey" | "relatedTemplateIds" | "createdAt" | "updatedAt" | "saleEndsAt" | "media"
 > & {
   id: string;
+  /** Languages that have a sample video. */
+  sampleLanguages: string[];
   relatedIds: string[];
   createdAt: string;
   updatedAt: string;
   saleEndsAt?: string;
   media: Omit<IInviteTemplate["media"], "uploadDate"> & { uploadDate: string };
+  /** Where the design opens: its English version, or its own page while there is none. */
+  path: string;
+  /** Thumbnail and length of the page at `path`. */
+  defaultMedia: Pick<IInviteTemplate["media"], "thumbnailUrl" | "thumbnailAlt" | "durationSeconds">;
 };
 
 /** The few fields a listing card needs. */
 export type InviteCard = {
   slug: string;
+  path: string;
   title: string;
   productType: string;
   shortDescription: string;
   theme: string;
-  language: string;
+  /** Languages that have a sample video. */
+  sampleLanguages: string[];
+  /** Every language the design can be ordered in. */
+  languages: string[];
   thumbnailUrl: string;
   thumbnailAlt: string;
   durationSeconds: number;
@@ -41,7 +52,8 @@ const showDrafts =
   process.env.NODE_ENV === "development" && process.env.E_INVITES_SHOW_DRAFTS === "true";
 const visible = showDrafts ? {} : { published: true };
 
-function serialize(doc: Record<string, unknown>): InviteTemplateData {
+function serialize(doc: Record<string, unknown>, versions: InviteVersionLink[]): InviteTemplateData {
+  const english = versions.find((v) => v.language === "en");
   const { _id, relatedTemplateIds, __v, ...rest } = doc;
   void __v;
   if (!rest.price) Object.assign(rest, INVITE_DEFAULT_OFFER);
@@ -57,6 +69,9 @@ function serialize(doc: Record<string, unknown>): InviteTemplateData {
     JSON.stringify({
       ...rest,
       id: String(_id),
+      sampleLanguages: versions.length ? versions.map((v) => v.language) : [rest.language],
+      path: english?.path ?? inviteTemplatePath(rest.slug as string),
+      defaultMedia: english?.media ?? rest.media,
       relatedIds: ((relatedTemplateIds as unknown[]) ?? []).map(String),
     })
   );
@@ -64,8 +79,13 @@ function serialize(doc: Record<string, unknown>): InviteTemplateData {
 
 export const getInviteTemplates = cache(async (): Promise<InviteTemplateData[]> => {
   await connectDB();
-  const docs = await InviteTemplate.find(visible).select("-finalFileKey").sort({ serial: 1 }).lean();
-  return (docs as unknown as Record<string, unknown>[]).map(serialize);
+  const [docs, versions] = await Promise.all([
+    InviteTemplate.find(visible).select("-finalFileKey").sort({ serial: 1 }).lean(),
+    getInviteVersionLinks(),
+  ]);
+  return (docs as unknown as Record<string, unknown>[]).map((doc) =>
+    serialize(doc, versions.filter((v) => v.serial === doc.serial))
+  );
 });
 
 export async function getInviteTemplatesByCategory(slug: string) {
@@ -78,6 +98,10 @@ export async function getInviteTemplatesByReligion(slug: string) {
 
 export async function getInviteTemplateBySlug(slug: string) {
   return (await getInviteTemplates()).find((t) => t.slug === slug) ?? null;
+}
+
+export async function getInviteTemplateBySerial(serial: string) {
+  return (await getInviteTemplates()).find((t) => t.serial === serial) ?? null;
 }
 
 /** Hand-picked related templates first, then others of the same main category. */
@@ -100,14 +124,16 @@ export function invitePrice(t: Pick<InviteTemplateData, "price" | "salePrice">):
 export function toInviteCard(t: InviteTemplateData): InviteCard {
   return {
     slug: t.slug,
+    path: t.path,
     title: t.title,
     productType: inviteProductType(t.categorySlugs),
     shortDescription: t.shortDescription,
     theme: t.theme ?? "",
-    language: t.language,
-    thumbnailUrl: t.media.thumbnailUrl,
-    thumbnailAlt: t.media.thumbnailAlt,
-    durationSeconds: t.media.durationSeconds,
+    sampleLanguages: t.sampleLanguages,
+    languages: [...new Set([...INVITE_ORDER_LANGUAGES, ...t.sampleLanguages])].sort(compareInviteLanguages),
+    thumbnailUrl: t.defaultMedia.thumbnailUrl,
+    thumbnailAlt: t.defaultMedia.thumbnailAlt,
+    durationSeconds: t.defaultMedia.durationSeconds,
     price: t.price ?? null,
     salePrice: t.salePrice ?? null,
     createdAt: t.createdAt,

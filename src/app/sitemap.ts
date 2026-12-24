@@ -9,7 +9,8 @@ import { MUHURAT_PUBLISH_DATES } from "@/lib/muhurat-article-meta";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import { INVITES_BASE_PATH, inviteCategories, inviteCategoryPath, inviteReligionPath, inviteReligions, inviteTemplatePath } from "@/lib/invite-links";
 import { getInviteTemplates, isInviteNoindex, type InviteTemplateData } from "@/lib/invites";
-import { inviteUrl } from "@/lib/invite-seo-utils";
+import { inviteHreflang, inviteUrl } from "@/lib/invite-seo-utils";
+import { getInviteVersionLinks } from "@/lib/invite-versions";
 import { VENDORS_PATH, vendorCategories } from "@/lib/vendor-categories";
 import { getLiveVendorSlugs } from "@/lib/vendors";
 
@@ -145,6 +146,7 @@ async function getDatabaseEntries(): Promise<Entry[]> {
 /** E-invites use their own fixed canonical host, so their URLs are built separately. */
 async function getInviteEntries(): Promise<MetadataRoute.Sitemap> {
   const templates = (await getInviteTemplates()).filter((t) => !isInviteNoindex(t));
+  const versions = (await getInviteVersionLinks()).filter((v) => templates.some((t) => t.serial === v.serial));
   const listing = (path: string, items: InviteTemplateData[], priority: number) =>
     items.length
       ? [{ url: inviteUrl(path), lastModified: latest(items.map((t) => t.updatedAt)), changeFrequency: "weekly" as const, priority }]
@@ -157,11 +159,18 @@ async function getInviteEntries(): Promise<MetadataRoute.Sitemap> {
     ...inviteReligions.flatMap((r) =>
       listing(inviteReligionPath(r.slug), templates.filter((t) => t.religionSlugs?.includes(r.slug)), 0.7)
     ),
-    ...templates.map((t) => ({
-      url: inviteUrl(inviteTemplatePath(t.slug)),
+    ...templates.filter((t) => t.path === inviteTemplatePath(t.slug)).map((t) => ({
+      url: inviteUrl(t.path),
       lastModified: new Date(t.updatedAt),
       changeFrequency: "monthly" as const,
       priority: 0.7,
+    })),
+    ...versions.map((v) => ({
+      url: inviteUrl(v.path),
+      lastModified: new Date(v.updatedAt),
+      changeFrequency: "monthly" as const,
+      priority: v.language === "en" ? 0.7 : 0.6,
+      alternates: { languages: inviteHreflang(versions.filter((o) => o.serial === v.serial)) },
     })),
   ];
 }

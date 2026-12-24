@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatInr } from "@/lib/invite-links";
+import { discountPercent, formatInr } from "@/lib/invite-links";
 
 type Props = { price: number; salePrice: number | null; saleEndsAt: string | null };
 
@@ -46,7 +46,7 @@ export default function InviteOffer({ price, salePrice, saleEndsAt }: Props) {
         <span className="text-gray-600">
           MRP <s>{formatInr(price)}</s>
         </span>
-        <span className="font-semibold text-main-dark">{Math.round((1 - salePrice / price) * 100)}% off</span>
+        <span className="font-semibold text-main-dark">{discountPercent(price, salePrice)}% off</span>
       </p>
       {saleEndsAt && (
         <>

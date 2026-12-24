@@ -11,6 +11,7 @@ import {
   type InviteGroup,
 } from "@/lib/invite-links";
 import { invitePrice, type InviteTemplateData } from "@/lib/invites";
+import type { InviteVersionData, InviteVersionLink } from "@/lib/invite-versions";
 
 /** Canonical host of the e-invites pages. Fixed on purpose: never taken from the request. */
 export const INVITE_SITE_URL = "https://weddinplanner.com";
@@ -54,6 +55,36 @@ export function generateInviteMetadata(t: InviteTemplateData): Metadata {
       videos: [
         { url: t.media.previewVideoUrl, type: "video/mp4", width: t.media.width, height: t.media.height },
       ],
+    },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
+/** Google reads only two-letter codes in hreflang, so Bhojpuri and Maithili are left out. */
+export function inviteHreflang(versions: InviteVersionLink[]): Record<string, string> {
+  const pairs = versions.filter((v) => v.language.length === 2).map((v) => [v.language, inviteUrl(v.path)]);
+  const english = versions.find((v) => v.language === "en");
+  return Object.fromEntries([...pairs, ...(english ? [["x-default", inviteUrl(english.path)]] : [])]);
+}
+
+/** One language version of a template. */
+export function generateInviteVersionMetadata(v: InviteVersionData, versions: InviteVersionLink[]): Metadata {
+  const { seoTitle: title, seoDescription: description, media } = v;
+  const canonical = inviteUrl(v.path);
+  return {
+    title,
+    description,
+    keywords: v.keywords,
+    robots: "index, follow",
+    alternates: { canonical, languages: inviteHreflang(versions) },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      siteName: SITE_NAME,
+      type: "video.other",
+      locale: `${v.language}_IN`,
+      videos: [{ url: media.previewVideoUrl, type: "video/mp4", width: media.width, height: media.height }],
     },
     twitter: { card: "summary_large_image", title, description },
   };
@@ -112,10 +143,16 @@ export function faqPage(faqs: { question: string; answer: string }[]) {
   };
 }
 
-/** Product (only once there is a real price), VideoObject and BreadcrumbList. */
-export function generateInviteStructuredData(t: InviteTemplateData): Record<string, unknown> {
-  const url = inviteUrl(inviteTemplatePath(t.slug));
-  const productType = inviteProductType(t.categorySlugs);
+/**
+ * Product (only once there is a real price), VideoObject and BreadcrumbList.
+ * With `version` it describes that language's page; price and format stay the template's.
+ */
+export function generateInviteStructuredData(t: InviteTemplateData, version?: InviteVersionData): Record<string, unknown> {
+  const url = inviteUrl(version?.path ?? inviteTemplatePath(t.slug));
+  const name = version?.h1 ?? `${t.title} ${inviteProductType(t.categorySlugs)}`;
+  const description = version?.seoDescription ?? (t.seoDescription || t.shortDescription);
+  const media = version?.media ?? t.media;
+  const faqs = version?.faqs ?? t.faqs;
   const price = invitePrice(t);
   const category = getInviteCategory(t.categorySlugs[0]);
   const d = t.delivery;
@@ -124,11 +161,9 @@ export function generateInviteStructuredData(t: InviteTemplateData): Record<stri
     d?.format && d.resolution && d.aspectRatio
       ? { name: "Format", value: `${d.format}, ${d.resolution} (${d.aspectRatio})` }
       : null,
-    { name: "Duration", value: `${Math.round(t.media.durationSeconds)} seconds` },
+    { name: "Duration", value: `${Math.round(media.durationSeconds)} seconds` },
     t.theme ? { name: "Theme", value: t.theme } : null,
-    t.availableLanguages?.length
-      ? { name: "Languages", value: t.availableLanguages.map(inviteLanguageName).join(", ") }
-      : null,
+    { name: "Sample languages", value: t.sampleLanguages.map(inviteLanguageName).join(", ") },
   ].filter((p) => p !== null);
 
   const graph: Record<string, unknown>[] = [];
@@ -136,10 +171,10 @@ export function generateInviteStructuredData(t: InviteTemplateData): Record<stri
     graph.push({
       "@type": "Product",
       "@id": `${url}#product`,
-      name: `${t.title} ${productType}`,
-      description: t.seoDescription || t.shortDescription,
+      name,
+      description,
       url,
-      image: [t.media.thumbnailUrl],
+      image: [media.thumbnailUrl],
       sku: t.templateId,
       category: "Digital Wedding Invitation Video",
       brand: { "@type": "Brand", name: SITE_NAME },
@@ -159,25 +194,25 @@ export function generateInviteStructuredData(t: InviteTemplateData): Record<stri
   graph.push({
     "@type": "VideoObject",
     "@id": `${url}#video`,
-    name: `${t.title} - ${productType} sample`,
-    description: t.shortDescription,
-    thumbnailUrl: [t.media.thumbnailUrl],
-    uploadDate: toIstIso(t.media.uploadDate),
-    duration: isoDuration(t.media.durationSeconds),
-    contentUrl: t.media.previewVideoUrl,
-    inLanguage: t.language,
-    width: t.media.width,
-    height: t.media.height,
+    name: version ? name : `${t.title} - ${inviteProductType(t.categorySlugs)} sample`,
+    description: version ? description : t.shortDescription,
+    thumbnailUrl: [media.thumbnailUrl],
+    uploadDate: toIstIso(media.uploadDate),
+    duration: isoDuration(media.durationSeconds),
+    contentUrl: media.previewVideoUrl,
+    inLanguage: version?.language ?? t.language,
+    width: media.width,
+    height: media.height,
   });
   graph.push(
     breadcrumbList([
       { name: "Home", path: "/" },
       { name: "E-Invites", path: INVITES_BASE_PATH },
       ...(category ? [{ name: category.name, path: inviteCategoryPath(category.slug) }] : []),
-      { name: t.title },
+      { name: version?.title ?? t.title },
     ])
   );
-  if (t.faqs?.length) graph.push(faqPage(t.faqs));
+  if (faqs?.length) graph.push(faqPage(faqs));
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
@@ -208,7 +243,7 @@ export function generateInviteListStructuredData(
                   "@type": "ListItem",
                   position: i + 1,
                   name: t.title,
-                  url: inviteUrl(inviteTemplatePath(t.slug)),
+                  url: inviteUrl(t.path),
                 })),
               },
             }

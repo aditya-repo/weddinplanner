@@ -18,7 +18,7 @@ export function inviteHubFaqs(templates: InviteTemplateData[]): InviteFaq[] {
     {
       question: "Can I get the invitation in Hindi or English?",
       answer:
-        "Yes. There are samples in both Hindi and English, and the text language is one of the things you can change on any design.",
+        "Yes. There are samples in both Hindi and English, some designs also have samples in other Indian languages such as Tamil, Bengali and Marathi, and the text language is one of the things you can change on any design.",
     },
     {
       question: "What can I change in a design?",
@@ -28,7 +28,7 @@ export function inviteHubFaqs(templates: InviteTemplateData[]): InviteFaq[] {
     {
       question: "How do I order an e-invite?",
       answer:
-        "Open a design, watch the full sample and press the order button. It starts an email to us with the template ID, and you add your wedding details to it.",
+        "Open a design, watch the full sample and press the WhatsApp button. It starts a message to us with the template ID, and you add your wedding details to it.",
     },
   ];
 }

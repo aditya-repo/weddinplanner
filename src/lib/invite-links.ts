@@ -94,6 +94,8 @@ export const getInviteReligion = (slug: string) => inviteReligions.find((r) => r
 
 export const inviteCategoryPath = (slug: string) => `${INVITES_BASE_PATH}/${slug}`;
 export const inviteReligionPath = (slug: string) => `${INVITES_BASE_PATH}/religion/${slug}`;
+/** A template's page in one language, e.g. /ta/e-invites/template/ruby-canopy-wedding-invitation-video */
+export const inviteVersionPath = (language: string, slug: string) => `/${language}${INVITES_BASE_PATH}/template/${slug}`;
 export const inviteTemplatePath = (slug: string) => `${INVITES_BASE_PATH}/template/${slug}`;
 
 /** What the product is called on the page and in structured data, by main category. */
@@ -105,8 +107,29 @@ const productTypes: Record<string, string> = {
 export const inviteProductType = (categorySlugs: string[]) =>
   productTypes[categorySlugs[0]] ?? "Wedding Invitation Video";
 
-const languageNames: Record<string, string> = { hi: "Hindi", en: "English" };
-export const inviteLanguageName = (code: string) => languageNames[code] ?? code;
+/** [English name, own name], in the order they are listed. */
+const languageNames: Record<string, [string, string]> = {
+  en: ["English", "English"],
+  hi: ["Hindi", "हिन्दी"],
+  bn: ["Bengali", "বাংলা"],
+  mr: ["Marathi", "मराठी"],
+  te: ["Telugu", "తెలుగు"],
+  ta: ["Tamil", "தமிழ்"],
+  gu: ["Gujarati", "ગુજરાતી"],
+  pa: ["Punjabi", "ਪੰਜਾਬੀ"],
+  kn: ["Kannada", "ಕನ್ನಡ"],
+  ml: ["Malayalam", "മലയാളം"],
+  or: ["Odia", "ଓଡ଼ିଆ"],
+  bho: ["Bhojpuri", "भोजपुरी"],
+  mai: ["Maithili", "मैथिली"],
+};
+const languageOrder = Object.keys(languageNames);
+export const inviteLanguageName = (code: string) => languageNames[code]?.[0] ?? code;
+export const inviteLanguageNative = (code: string) => languageNames[code]?.[1] ?? code;
+export const compareInviteLanguages = (a: string, b: string) => languageOrder.indexOf(a) - languageOrder.indexOf(b);
+
+/** 1499, 399 -> 73 */
+export const discountPercent = (price: number, salePrice: number) => Math.round((1 - salePrice / price) * 100);
 
 export const formatInr = (amount: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);

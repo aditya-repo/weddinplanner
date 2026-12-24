@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { InviteCard as InviteCardData } from "@/lib/invites";
-import { inviteLanguageName } from "@/lib/invite-links";
+import { compareInviteLanguages, inviteLanguageName } from "@/lib/invite-links";
 import InviteCard from "./invite-card";
 
 const FILTERS = ["language", "theme", "sort"] as const;
@@ -37,14 +37,14 @@ export default function InviteGrid({ cards }: { cards: InviteCardData[] }) {
     window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
   };
 
-  const languages = [...new Set(cards.map((c) => c.language))];
+  const languages = [...new Set(cards.flatMap((c) => c.sampleLanguages))].sort(compareInviteLanguages);
   const themes = [...new Set(cards.map((c) => c.theme).filter(Boolean))].sort();
   const priceOf = (c: InviteCardData) => c.salePrice || c.price;
   const hasPrices = new Set(cards.map(priceOf)).size > 1;
 
   const shown = cards.filter(
     (c) =>
-      (!filters.language || c.language === filters.language) &&
+      (!filters.language || c.sampleLanguages.includes(filters.language)) &&
       (!filters.theme || c.theme === filters.theme)
   );
   if (filters.sort === "new") shown.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -73,7 +73,7 @@ export default function InviteGrid({ cards }: { cards: InviteCardData[] }) {
       {cards.length > 1 && (
         <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           {languages.length > 1 &&
-            select("language", "Language", [
+            select("language", "Sample language", [
               ["", "All"],
               ...languages.map((l): [string, string] => [l, inviteLanguageName(l)]),
             ])}

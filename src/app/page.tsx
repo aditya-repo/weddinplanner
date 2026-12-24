@@ -5,6 +5,7 @@ import { INVITE_SITE_URL, jsonLd } from "@/lib/invite-seo-utils";
 import { getInviteTemplates, toInviteCard, type InviteCard as InviteCardData } from "@/lib/invites";
 import InviteCard from "@/ui/invites/invite-card";
 import InviteCarousel from "@/ui/invites/invite-carousel";
+import FreeTools from "@/ui/main-page/free-tools";
 import HeroBanner from "@/ui/main-page/hero-banner";
 import LatestBlog from "@/ui/main-page/latest-blog";
 import UpcomingMuhuratCard, { getUpcomingMuhurats } from "@/ui/main-page/upcoming-muhurat";
@@ -154,6 +155,8 @@ export default async function Home() {
             </InviteCarousel>
           </section>
         )}
+
+        <FreeTools />
 
         <div className="px-4 my-5">
           <div className="flex justify-between items-center mb-3">
