@@ -27,11 +27,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const pageName = slug?.length ? slugToTitle(slug) : null;
-  const title = pageName ? `${pageName} | Coming Soon | WeddinPlanner` : "Coming Soon | WeddinPlanner";
+  const title = pageName ? `${pageName} | Coming Soon | Weddin Planner` : "Coming Soon | Weddin Planner";
   const description = pageName
     ? `${pageName} is coming soon. We're working on it. Check back later.`
     : "This page is coming soon. We're working on it. Check back later.";
-  return { title, description };
+  return { title, description, robots: "noindex, follow" };
 }
 
 export default async function ComingSoonPage({ params }: Props) {

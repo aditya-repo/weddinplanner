@@ -4,6 +4,7 @@ import { faCaretDown, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { venuesInCity } from "@/lib/vendor-links";
 
 const cities = ["All Cities", "Patna", "Ranchi", "Delhi NCR", "Mumbai", "Chennai", "Pune", "Lucknow", "Jaipur", "Kolkata", "Bangalore", "Hyderabad"];
 
@@ -52,7 +53,7 @@ const DesktopCities: React.FC = () => {
 
                             <div className="grid grid-cols-5 gap-4 px-4 py-8">
                                 {city.map((item, index) => (
-                                    <Link key={index} href={`/${item.trim().toLowerCase().replace("  ", " ").replace(" ", "-")}-wedding`} >
+                                    <Link key={index} href={venuesInCity(item)} onClick={() => setShowOverlay(false)} >
                                         <div className="flex flex-col items-center mb-3">
                                             <div className="w-14 h-14 bg-gray-400 rounded-full"></div>
                                             <div className="text-xs mt-2">{item}</div>

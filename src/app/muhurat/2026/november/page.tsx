@@ -124,7 +124,7 @@ const faqs = [
 ];
 
 export const metadata: Metadata = {
-  title: `${META_TITLE} | WeddinPlanner`,
+  title: `${META_TITLE} | Weddin Planner`,
   description: PAGE_DESCRIPTION,
   keywords: KEYWORDS,
   authors: [{ name: ARTICLE_META.author }],
@@ -137,7 +137,7 @@ export const metadata: Metadata = {
     description: PAGE_DESCRIPTION,
     url: `${getStaticSiteUrl()}${PAGE_PATH}`,
     type: "article",
-    siteName: "WeddinPlanner",
+    siteName: "Weddin Planner",
     publishedTime: ARTICLE_META.publishedAt,
     modifiedTime: ARTICLE_META.modifiedAt,
     authors: [ARTICLE_META.author],

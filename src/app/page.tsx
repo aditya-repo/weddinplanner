@@ -65,6 +65,7 @@ async function getHomeInvites(limit = 12): Promise<InviteCardData[]> {
 }
 
 import { getHomeCultureArticles } from "@/lib/wedding-culture";
+import { getLiveVendorSlugsSafe } from "@/lib/vendors";
 
 function isLikelyMongoConnectError(err: unknown): boolean {
   const msg = String((err as { message?: unknown } | null)?.message ?? err);
@@ -95,7 +96,11 @@ async function getCultureArticles() {
 export default async function Home() {
   // First-paint slide counts (desktop); each Carousel switches to its mobile count in the browser.
   const blogcount = 3.2;
-  const [cultureArticles, invites] = await Promise.all([getCultureArticles(), getHomeInvites()]);
+  const [cultureArticles, invites, liveVendorSlugs] = await Promise.all([
+    getCultureArticles(),
+    getHomeInvites(),
+    getLiveVendorSlugsSafe(),
+  ]);
   const muhurats = getUpcomingMuhurats();
   return (
     <div>
@@ -136,7 +141,7 @@ export default async function Home() {
               <FontAwesomeIcon icon={faAngleRight} className="h-4" />
             </Link>
           </div>
-          <VendorCatalog />
+          <VendorCatalog liveSlugs={liveVendorSlugs} />
         </div>
 
         {muhurats.length > 0 && (
@@ -162,7 +167,7 @@ export default async function Home() {
               Wedding Planning for Bride
             </h4>
           </div>
-          <BrideCard />
+          <BrideCard liveSlugs={liveVendorSlugs} />
         </div>
 
         <div className="px-4 mb-8">

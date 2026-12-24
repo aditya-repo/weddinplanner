@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | WeddinPlanner",
+  title: "Privacy Policy | Weddin Planner",
   description:
-    "WeddinPlanner privacy policy. Learn how we collect, use, and protect your information when you plan your wedding with us.",
+    "Weddin Planner privacy policy. Learn how we collect, use, and protect your information when you plan your wedding with us.",
+  alternates: { canonical: "/privacy" },
 };
 
 const sections = [

@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | WeddinPlanner",
+  title: "Terms & Conditions | Weddin Planner",
   description:
-    "Terms and conditions for using WeddinPlanner. Read about your rights, obligations, and our policies when you use our wedding planning services.",
+    "Terms and conditions for using Weddin Planner. Read about your rights, obligations, and our policies when you use our wedding planning services.",
+  alternates: { canonical: "/terms" },
 };
 
 const sections = [

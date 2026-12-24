@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Cancellation Policy | WeddinPlanner",
+  title: "Cancellation Policy | Weddin Planner",
   description:
-    "WeddinPlanner cancellation and refund policy. Understand how cancellations work for services booked through our wedding planning platform.",
+    "Weddin Planner cancellation and refund policy. Understand how cancellations work for services booked through our wedding planning platform.",
+  alternates: { canonical: "/cancellation-policy" },
 };
 
 const sections = [

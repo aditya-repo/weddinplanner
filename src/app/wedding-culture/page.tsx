@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import CultureArticleSidebar from "@/ui/culture/culture-article-sidebar";
+import { brandText, SITE_NAME } from "@/lib/brand";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import { getWeddingCultureMenu, getWeddingCultureParentPage } from "@/lib/wedding-culture";
 
@@ -11,9 +12,10 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getWeddingCultureParentPage();
   const baseUrl = getStaticSiteUrl();
-  const title = page?.seoTitle || page?.title || "Wedding Culture | WeddinPlanner";
-  const description =
-    page?.seoDescription || page?.excerpt || page?.description || "Explore wedding culture across India.";
+  const title = brandText(page?.seoTitle || page?.title || `Wedding Culture | ${SITE_NAME}`);
+  const description = brandText(
+    page?.seoDescription || page?.excerpt || page?.description || "Explore wedding culture across India."
+  );
 
   return {
     title,

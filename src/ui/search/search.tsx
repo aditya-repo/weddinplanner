@@ -4,6 +4,7 @@ import { faSearch } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { comingSoonPath } from "@/lib/site-routes";
 
 interface WeddingCategory {
     category: string;
@@ -17,36 +18,47 @@ interface Props {
 
   const weddingCategories = [
     {
+        category: "Wedding Tools",
+        items: [
+            { title: "Wedding Date Finder", link: "/wedding-date-finder" },
+            { title: "Muhurat Calendar", link: "/muhurat" },
+            { title: "Kundli Matching", link: "/kundli-matching" },
+            { title: "E-Invites", link: "/e-invites" },
+            { title: "Shopping Guide", link: "/shopping-guide" },
+            { title: "Wedding Culture", link: "/wedding-culture" }
+        ]
+    },
+    {
         category: "Venues",
         items: [
-            { title: "Banquet Halls", link: "/banquet-halls" },
-            { title: "Marriage Garden / Lawns", link: "/marriage-garden-lawns" },
-            { title: "Wedding Resorts", link: "/wedding-resorts" },
-            { title: "Small Function / Party Halls", link: "/small-function-party-halls" },
-            { title: "Destination Wedding Venues", link: "/destination-wedding-venues" },
-            { title: "Kalyana Mandapams", link: "/kalyana-mandapams" }
+            { title: "Banquet Halls", link: "/venues" },
+            { title: "Marriage Garden / Lawns", link: "/venues" },
+            { title: "Wedding Resorts", link: "/venues" },
+            { title: "Small Function / Party Halls", link: "/venues" },
+            { title: "Destination Wedding Venues", link: "/venues" },
+            { title: "Kalyana Mandapams", link: "/venues" }
         ]
     },
     {
         category: "Services",
         items: [
-            { title: "Photographers", link: "/photographers" },
-            { title: "Pre Wedding Locations", link: "/pre-wedding-shoot-locations" },
-            { title: "Pre Wedding Photographers", link: "/pre-wedding-photographers" },
-            { title: "Bridal Makeup", link: "/bridal-makeup" },
-            { title: "Family Makeup", link: "/family-makeup" },
-            { title: "Mehendi Artist", link: "/mehendi-artist" }
+            { title: "Photographers", link: "/vendor/photographers" },
+            { title: "Pre Wedding Locations", link: comingSoonPath("/pre-wedding-shoot-locations") },
+            { title: "Pre Wedding Photographers", link: "/vendor/photographers" },
+            { title: "Bridal Makeup", link: "/vendor/bridal-makeup" },
+            { title: "Family Makeup", link: "/vendor/bridal-makeup" },
+            { title: "Mehendi Artist", link: "/vendor/mehandi" }
         ]
     },
     {
         category: "Vendors",
         items: [
-            { title: "Food & Catering Services", link: "/food-catering-services" },
-            { title: "Wedding Planners", link: "/wedding-planners" },
-            { title: "Decorators", link: "/decorators" },
-            { title: "DJs", link: "/djs" },
-            { title: "Sangeet Choreographer", link: "/sangeet-choreographer" },
-            { title: "Wedding Entertainment", link: "/wedding-entertainment" }
+            { title: "Food & Catering Services", link: "/vendor/food-catering" },
+            { title: "Wedding Planners", link: "/vendor/planning-decors" },
+            { title: "Decorators", link: "/vendor/planning-decors" },
+            { title: "DJs", link: comingSoonPath("/djs") },
+            { title: "Sangeet Choreographer", link: comingSoonPath("/sangeet-choreographer") },
+            { title: "Wedding Entertainment", link: comingSoonPath("/wedding-entertainment") }
         ]
     }
 ];
@@ -77,7 +89,7 @@ const SearchVendor: React.FC = () => {
                 <input
                     className="flex-grow md:w-[600px] h-11 rounded-r-full py-2 bg-white outline-0  text-gray-600  border-1 border-main-dark border-l-0"
                     type="text"
-                    placeholder="Search Venues, Vendors"
+                    placeholder="Search tools and categories"
                     onFocus={() => setDropdownOpen(true)}
                     onBlur={() => setTimeout(() => setDropdownOpen(false), 200)}
                     onChange={(e) => setSearchedKeyword(e.target.value)}
@@ -96,7 +108,7 @@ const SearchDropdown: React.FC<Props> = ({filteredCategories}) => {
         return (
             <div className="absolute w-full mt-[1px] z-100">
                 <div className="bg-white text-dark text-sm text-gray-600 py-4 px-3 md:px-5 rounded-2xl shadow-2xl border-2 border-main-dark">
-                    <p className="font-semibold text-main-darker text-center mb-1.5">No Match? Don&#39;t worry, just search it</p>
+                    <p className="font-semibold text-main-darker text-center mb-1.5">No match. Try another word, such as muhurat or invites.</p>
                 </div>
             </div>
         );
@@ -106,7 +118,7 @@ const SearchDropdown: React.FC<Props> = ({filteredCategories}) => {
     return (
         <div className="absolute w-full mt-[1px] z-100">
             <div className="bg-white text-dark text-xs md:text-sm text-gray-600 py-4 px-3 md:px-5 rounded-2xl shadow-2xl border-2 border-main-dark">
-                <div className="grid grid-cols-2 md:grid-cols-3">
+                <div className="grid grid-cols-2 md:grid-cols-4">
                     {filteredCategories.map((category, index) => (
                         <div key={index} className="mb-3">
                             <p className="font-semibold text-main-darker mb-1.5">{category.category}</p>

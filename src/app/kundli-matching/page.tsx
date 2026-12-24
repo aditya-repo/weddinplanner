@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: URL },
   robots: "index, follow",
-  openGraph: { title: TITLE, description: DESCRIPTION, url: URL, type: "website", siteName: "WeddinPlanner", images: [IMAGE] },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: URL, type: "website", siteName: "Weddin Planner", images: [IMAGE] },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [IMAGE.url] },
 };
 
@@ -71,7 +71,7 @@ const appSchema = {
   inLanguage: ["en-IN", "hi-IN"],
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },
-  publisher: { "@type": "Organization", name: "WeddinPlanner", url: SITE_URL },
+  publisher: { "@type": "Organization", name: "Weddin Planner", url: SITE_URL },
 };
 
 const TH = "px-4 py-3 font-semibold";

@@ -11,6 +11,7 @@ import {
   generateTwitterCardData,
   generateStructuredData,
 } from "@/lib/seo-utils";
+import { brandText, SITE_NAME } from "@/lib/brand";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import Carousel from "@/ui/reusable/carousel";
 import LatestBlog from "@/ui/main-page/latest-blog";
@@ -26,9 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (article?.published) {
     const siteUrl = getStaticSiteUrl();
     const seo = {
-      title: article.seoTitle || article.title,
-      description:
-        article.seoDescription || article.excerpt || article.description,
+      title: brandText(article.seoTitle || article.title),
+      description: brandText(
+        article.seoDescription || article.excerpt || article.description
+      ),
       keywords: article.keywords ?? [],
       canonicalUrl: generateCanonicalUrl(article.slug, siteUrl),
       metaRobots: article.metaRobots ?? "index, follow",
@@ -68,22 +70,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const siteUrl = getStaticSiteUrl();
     const baseUrl = siteUrl.replace(/\/$/, "");
     const canonicalUrl = `${baseUrl}/blog/${slug}`;
-    return {
-      title: category.seoTitle || `${categoryName} - Wedding Blog`,
-      description:
-        category.seoDescription ||
+    const title = brandText(
+      category.seoTitle || `${categoryName} - Wedding Blog`
+    );
+    const description = brandText(
+      category.seoDescription ||
         category.description ||
-        `Browse ${categoryName} articles and guides for your wedding planning.`,
+        `Browse ${categoryName} articles and guides for your wedding planning.`
+    );
+    return {
+      title,
+      description,
       keywords: category.metaKeywords || [categoryName, "wedding", "blog"],
-      robots: category.metaRobots || "index, follow",
+      // An empty category is a thin page; it opens up with its first published post.
+      robots: category.articleCount
+        ? category.metaRobots || "index, follow"
+        : "noindex, follow",
       alternates: { canonical: canonicalUrl },
       openGraph: {
-        title: category.seoTitle || `${categoryName} - Wedding Blog`,
-        description:
-          category.seoDescription ||
-          category.description ||
-          `Browse ${categoryName} articles and guides.`,
+        title,
+        description,
         url: canonicalUrl,
+        siteName: SITE_NAME,
         images:
           category.ogImage || category.coverImage
             ? [

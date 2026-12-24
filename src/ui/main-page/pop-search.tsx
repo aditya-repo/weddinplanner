@@ -5,7 +5,7 @@ const popSearch = [
     {
         name: "Bridal Wear",
         link: "/delhi",
-        imgSrc: "/bridal-wear.webp",
+        imgSrc: "https://cdn.weddinplanner.com/blogs/1798098834167-home-bride-wear.webp",
         imgAlt: "Delhi"
     },
     {

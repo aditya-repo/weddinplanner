@@ -23,5 +23,5 @@ export async function getSiteUrl(): Promise<string> {
  * so it can be called at build time without marking the route dynamic.
  */
 export function getStaticSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://weddinplanner.com").replace(/\/$/, "");
 }

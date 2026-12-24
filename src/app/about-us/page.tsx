@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About Us | WeddinPlanner",
+  title: "About Us | Weddin Planner",
   description:
-    "WeddinPlanner is your one-stop wedding planning platform. We provide all wedding-related facilities—venues, vendors, inspiration, and more—to make your big day perfect.",
+    "About Weddin Planner, an Indian wedding planning website from Patna with video invitations, shubh muhurat dates, wedding traditions and shopping guides.",
+  alternates: { canonical: "/about-us" },
 };
 
 const sections = [

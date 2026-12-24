@@ -10,6 +10,8 @@ import { getStaticSiteUrl } from "@/lib/site-config";
 import { INVITES_BASE_PATH, inviteCategories, inviteCategoryPath, inviteReligionPath, inviteReligions, inviteTemplatePath } from "@/lib/invite-links";
 import { getInviteTemplates, isInviteNoindex, type InviteTemplateData } from "@/lib/invites";
 import { inviteUrl } from "@/lib/invite-seo-utils";
+import { VENDORS_PATH, vendorCategories } from "@/lib/vendor-categories";
+import { getLiveVendorSlugs } from "@/lib/vendors";
 
 /** Rebuilt at most once an hour, so new articles appear without a deploy. */
 export const revalidate = 3600;
@@ -36,7 +38,8 @@ const latest = (dates: unknown[]): Date | undefined => {
 
 /**
  * Pages that are indexable. Left out on purpose: /coming-soon/*, the
- * placeholder shopping topics, and the noindex 2028 muhurat page.
+ * placeholder shopping topics, and the noindex 2028 muhurat page. Vendor pages
+ * are added below, once their category has a verified vendor.
  */
 const STATIC_ENTRIES: Entry[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
@@ -68,10 +71,10 @@ async function getDatabaseEntries(): Promise<Entry[]> {
     WeddingCultureParentPage.findOne().select("updatedAt").lean() as Promise<Doc | null>,
     WeddingCultureArticle.find({ published: true }).select("slug updatedAt").lean() as Promise<Doc[]>,
     Article.find({ published: true })
-      .select("slug updatedAt metaRobots categoryId categoryIds")
+      .select("slug updatedAt metaRobots category categoryId categoryIds categorySlugs")
       .sort({ updatedAt: -1 })
       .lean() as Promise<Doc[]>,
-    Category.find().select("_id slug updatedAt metaRobots priority changeFrequency").lean() as Promise<Doc[]>,
+    Category.find().select("_id name slug updatedAt metaRobots priority changeFrequency").lean() as Promise<Doc[]>,
   ]);
 
   const entries: Entry[] = [];
@@ -110,18 +113,17 @@ async function getDatabaseEntries(): Promise<Entry[]> {
   }
 
   // Blog categories that have at least one published post (empty ones are thin pages).
-  const postDatesByCategory = new Map<string, unknown[]>();
-  for (const article of articles) {
-    const ids = [article.categoryId, ...((article.categoryIds as unknown[]) ?? [])]
-      .filter(Boolean)
-      .map(String);
-    for (const id of new Set(ids)) {
-      postDatesByCategory.set(id, [...(postDatesByCategory.get(id) ?? []), article.updatedAt]);
-    }
-  }
+  // Same match as getArticlesInCategory(), so the sitemap agrees with the page's robots tag.
   for (const category of categories) {
-    const postDates = postDatesByCategory.get(String(category._id));
-    if (!postDates || isNoindex(category.metaRobots)) continue;
+    const postDates = articles
+      .filter(
+        (a) =>
+          [a.categoryId, ...((a.categoryIds as unknown[]) ?? [])].some((id) => String(id) === String(category._id)) ||
+          ((a.categorySlugs as string[]) ?? []).includes(category.slug as string) ||
+          a.category === category.name
+      )
+      .map((a) => a.updatedAt);
+    if (!postDates.length || isNoindex(category.metaRobots)) continue;
     entries.push({
       path: `/blog/${category.slug}`, // the category page lives at /blog/<slug>
       lastModified: latest([category.updatedAt, ...postDates]),
@@ -157,19 +159,35 @@ async function getInviteEntries(): Promise<MetadataRoute.Sitemap> {
   ];
 }
 
+/** Vendor pages stay out (and noindex) until there is something to list on them. */
+async function getVendorEntries(): Promise<Entry[]> {
+  const live = await getLiveVendorSlugs();
+  if (!live.length) return [];
+  return [VENDORS_PATH, ...vendorCategories.filter((c) => live.includes(c.slug)).map((c) => c.path)].map((path) => ({
+    path,
+    changeFrequency: "daily",
+    priority: 0.7,
+  }));
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getStaticSiteUrl();
 
   let dbEntries: Entry[] = [];
   let inviteEntries: MetadataRoute.Sitemap = [];
+  let vendorEntries: Entry[] = [];
   try {
-    [dbEntries, inviteEntries] = await Promise.all([getDatabaseEntries(), getInviteEntries()]);
+    [dbEntries, inviteEntries, vendorEntries] = await Promise.all([
+      getDatabaseEntries(),
+      getInviteEntries(),
+      getVendorEntries(),
+    ]);
   } catch (error) {
     // Still serve the fixed pages if the database is unreachable.
     console.error("[sitemap] failed to load database entries", error);
   }
 
-  const siteEntries = [...STATIC_ENTRIES, ...dbEntries].map((entry) => ({
+  const siteEntries = [...STATIC_ENTRIES, ...dbEntries, ...vendorEntries].map((entry) => ({
     url: `${siteUrl}${entry.path}`,
     ...(entry.lastModified ? { lastModified: new Date(entry.lastModified) } : {}),
     changeFrequency: entry.changeFrequency,

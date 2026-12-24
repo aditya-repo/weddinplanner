@@ -36,7 +36,7 @@ export default function BlogCategoryView({ data, slug, siteUrl }: Props) {
               url: `${baseUrl}/blog/${slug}`,
               isPartOf: {
                 "@type": "Blog",
-                name: "WeddingPlanner Blog",
+                name: "Weddin Planner Blog",
               },
             }),
           }}

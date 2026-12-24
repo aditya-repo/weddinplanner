@@ -102,7 +102,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const siteUrl = getStaticSiteUrl();
   const image = `${siteUrl}${media.cover.src}`;
   return {
-    title: `${metaTitle} | WeddinPlanner`,
+    title: `${metaTitle} | Weddin Planner`,
     description,
     keywords,
     authors: [{ name: META.author }],
@@ -113,7 +113,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: `${siteUrl}${path}`,
       type: "article",
-      siteName: "WeddinPlanner",
+      siteName: "Weddin Planner",
       publishedTime: META.publishedAt,
       modifiedTime: META.modifiedAt,
       authors: [META.author],

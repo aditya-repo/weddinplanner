@@ -1,267 +1,80 @@
-import VenueSearch from "@/ui/reusable/venue-search";
-import VendorCatalog from "@/ui/reusable/vendor-catalog";
-import isMobileDevice from "@/util/isMobileScreen";
+import type { Metadata } from "next";
 import Link from "next/link";
-import PhotographerSearch from "@/ui/reusable/photographer-search";
-import componentWrapper from "@/ui/hoc/carousel";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
+import { vendorCategories, vendorHub } from "@/lib/vendor-categories";
+import { vendorHubMetadata } from "@/lib/vendor-seo";
+import { getLiveVendorSlugs, getVendors } from "@/lib/vendors";
+import VendorCatalog from "@/ui/reusable/vendor-catalog";
+import VendorDisplayCard from "@/ui/reusable/vendor-card";
+import VendorBreadcrumb from "@/ui/vendors/vendor-breadcrumb";
+import VendorInterest from "@/ui/vendors/vendor-interest";
+import { VendorEmptyState, VendorErrorState, VendorToolLinks } from "@/ui/vendors/vendor-states";
 
-export interface ICompType {
-    key: string;
-    title: string;
-    carousel: {
-        desktop: number;
-        mobile: number;
-        initialSize: number;
-    };
-}
+// Read on every request, so a newly verified vendor shows at once.
+export const dynamic = "force-dynamic";
 
-export interface IVenueData {
-    name: string;
-    location: string;
-    priceRange: string;
-    image: string;
-    link: string;
-}
+export const generateMetadata = (): Promise<Metadata> => vendorHubMetadata();
 
-
-export interface IPhotographerData {
-    name: string;
-    location: string;
-    priceRange: string;
-    image: string;
-    link: string;
-}
-
-const choreographerData = [
-    {
-        name: "Dance Aura",
-        location: "Rajouri Garden, New Delhi",
-        priceRange: "8,000-15,000",
-        image: "/vendor/dance.avif",
-        link: "/choreographers/dance-aura"
-    },
-    {
-        name: "Rhythm Moves",
-        location: "Saket, New Delhi",
-        priceRange: "10,000-18,000",
-        image: "/vendor/dance.avif",
-        link: "/choreographers/rhythm-moves"
-    },
-    {
-        name: "Step Nation",
-        location: "Lajpat Nagar, Delhi",
-        priceRange: "12,000-20,000",
-        image: "/vendor/dance.avif",
-        link: "/choreographers/step-nation"
-    },
-    {
-        name: "Groove Studio",
-        location: "Connaught Place, Delhi",
-        priceRange: "9,000-16,000",
-        image: "/vendor/dance.avif",
-        link: "/choreographers/groove-studio"
-    },
-    {
-        name: "BeatBreakers",
-        location: "Karol Bagh, New Delhi",
-        priceRange: "11,000-22,000",
-        image: "/vendor/dance.avif",
-        link: "/choreographers/beatbreakers"
-    }
-];
-
-const venueData = [
-    {
-        name: "Govind Garden",
-        location: "Patliputra Colony, New Delhi",
-        priceRange: "10,000-20,000",
-        image: "/vendor/venues.avif",
-        link: "/venues/govind-garden"
-    },
-    {
-        name: "Royal Palace Banquet",
-        location: "Lajpat Nagar, New Delhi",
-        priceRange: "15,000-25,000",
-        image: "/vendor/venues.avif",
-        link: "/venues/royal-palace"
-    },
-    {
-        name: "The Wedding Lounge",
-        location: "Rajouri Garden, Delhi",
-        priceRange: "12,000-22,000",
-        image: "/vendor/venues.avif",
-        link: "/venues/wedding-lounge"
-    },
-    {
-        name: "Paradise Hall",
-        location: "Connaught Place, Delhi",
-        priceRange: "18,000-28,000",
-        image: "/vendor/venues.avif",
-        link: "/venues/paradise-hall"
-    },
-    {
-        name: "Heaven Banquet",
-        location: "Karol Bagh, New Delhi",
-        priceRange: "9,000-19,000",
-        image: "/vendor/venues.avif",
-        link: "/venues/heaven-banquet"
-    }
-];
-const photographerData = [
-    {
-        name: "Lens Craft Studios",
-        location: "Patliputra Colony, New Delhi",
-        priceRange: "10,000-20,000",
-        image: "/vendor/pre-wedding.avif",
-        link: "/photographers/lens-craft"
-    },
-    {
-        name: "Pixel Shots",
-        location: "Connaught Place, Delhi",
-        priceRange: "15,000-30,000",
-        image: "/vendor/pre-wedding.avif",
-        link: "/photographers/pixel-shots"
-    },
-    {
-        name: "Candid Moments",
-        location: "Rajouri Garden, Delhi",
-        priceRange: "12,000-22,000",
-        image: "/vendor/pre-wedding.avif",
-        link: "/photographers/candid-moments"
-    },
-    {
-        name: "Wedding Vibes",
-        location: "Lajpat Nagar, New Delhi",
-        priceRange: "8,000-18,000",
-        image: "/vendor/pre-wedding.avif",
-        link: "/photographers/wedding-vibes"
-    },
-    {
-        name: "Shutter Frame",
-        location: "Karol Bagh, New Delhi",
-        priceRange: "20,000-35,000",
-        image: "/vendor/pre-wedding.avif",
-        link: "/photographers/shutter-frame"
-    }
-];
-const makeupArtistData = [
-    {
-        name: "Blush & Brush",
-        location: "South Extension, New Delhi",
-        priceRange: "12,000-25,000",
-        image: "/vendor/makeup.avif",
-        link: "/makeup/blush-brush"
-    },
-    {
-        name: "GlamUp Studio",
-        location: "Lajpat Nagar, New Delhi",
-        priceRange: "10,000-20,000",
-        image: "/vendor/makeup.avif",
-        link: "/makeup/glamup-studio"
-    },
-    {
-        name: "Makeover Magic",
-        location: "Rajouri Garden, Delhi",
-        priceRange: "15,000-30,000",
-        image: "/vendor/makeup.avif",
-        link: "/makeup/makeover-magic"
-    },
-    {
-        name: "Radiance Touch",
-        location: "Karol Bagh, New Delhi",
-        priceRange: "9,000-18,000",
-        image: "/vendor/makeup.avif",
-        link: "/makeup/radiance-touch"
-    },
-    {
-        name: "Bridal Glow Studio",
-        location: "Connaught Place, Delhi",
-        priceRange: "14,000-28,000",
-        image: "/vendor/makeup.avif",
-        link: "/makeup/bridal-glow-studio"
-    }
-];
-
-
-const VenueSearchWrapper = componentWrapper(VenueSearch)
-const PhotographerSearchWrapper = componentWrapper(PhotographerSearch)
-
-const VendorPage: React.FC = async () => {
-
-
-    const isMobile = await isMobileDevice();
-    const venuecount = isMobile ? 1.8 : 3.6
-    const photosearch = isMobile ? 2.18 : 4.6
-
-    const compType: ICompType[] = [
-        {
-            key: "photographer",
-            title: "Top Pre Wedding Photographers",
-            carousel: {
-                desktop: 4.3,
-                mobile: 2.18,
-                initialSize: photosearch
-            }
-        },
-        {
-            key: "makeup",
-            title: "Wedding Makeup Artists",
-            carousel: {
-                desktop: 3.6,
-                mobile: 1.8,
-                initialSize: venuecount
-            }
-        },
-        {
-            key: "choreographer",
-            title: "Trending Wedding Choreographers",
-            carousel: {
-                desktop: 4.3,
-                mobile: 2.18,
-                initialSize: photosearch
-            }
-        },
-        {
-            key: "venue",
-            title: "Venues Near You",
-            carousel: {
-                desktop: 3.6,
-                mobile: 1.8,
-                initialSize: venuecount
-            }
-        },
-    ]
-
-    return (
-        <div className="pb-10">
-            <div className="mx-auto max-w-[1300px]">
-                <div className="md:px-1">
-                    <div className="header px-4">
-                        <div className="text-gray-400  text-xs md:text-sm flex gap-2 pb-3 pt-5">
-                            <p><Link href={'/'} className="hover:text-main-dark">Home </Link></p><span>{">"}</span>
-                            <p><Link href={'/vendors'} className="hover:text-main-dark">Vendors </Link></p>
-                        </div>
-                    </div>
-
-                    <div className="px-4 mb-8">
-                        <div className="flex justify-between items-center mb-4">
-                            <h4 className="text-lg text-main-dark font-semibold">Popular Searches</h4>
-                        </div>
-                        <VendorCatalog />
-                    </div>
-
-                    <PhotographerSearchWrapper photographers={photographerData} componentInfo={compType[0]} />
-
-                    <VenueSearchWrapper vendors={makeupArtistData} componentInfo={compType[1]} />
-
-                    <PhotographerSearchWrapper photographers={choreographerData} componentInfo={compType[2]} />
-
-                    <VenueSearchWrapper vendors={venueData} componentInfo={compType[3]} />
-
-                </div>
-            </div>
-        </div>
+async function loadHub() {
+  try {
+    const live = await getLiveVendorSlugs();
+    const sections = await Promise.all(
+      vendorCategories
+        .filter((c) => live.includes(c.slug))
+        .map(async (category) => ({ category, result: await getVendors(category) }))
     );
-};
+    return { live, sections };
+  } catch (error) {
+    console.error("[vendors] could not load the vendor hub", error);
+    return null;
+  }
+}
 
-export default VendorPage;
+export default async function VendorsPage() {
+  const hub = await loadHub();
+
+  return (
+    <div className="mx-auto max-w-[1300px] px-4 pb-10">
+      <VendorBreadcrumb crumbs={[{ name: "Vendors" }]} />
+      <h1 className="pb-4 pt-2 text-xl text-gray-700 md:text-2xl">{vendorHub.h1}</h1>
+
+      {!hub ? (
+        <VendorErrorState retryHref="/vendors" />
+      ) : (
+        <>
+          <div className="mb-8">
+            <VendorCatalog liveSlugs={hub.live} showAll />
+          </div>
+          {hub.sections.map(
+            ({ category, result }) =>
+              result.state === "live" && (
+                <section key={category.slug} className="mb-8">
+                  <div className="mb-3 flex items-center justify-between">
+                    <h2 className="text-lg font-semibold text-main-dark">{category.h1}</h2>
+                    <Link className="text-main-dark" href={category.path}>
+                      View all <span className="sr-only">{category.h1} </span>
+                      <FontAwesomeIcon icon={faAngleRight} className="h-4" />
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                    {result.vendors.slice(0, 3).map((vendor) => (
+                      <VendorDisplayCard key={vendor.id} vendor={vendor} category={category.slug} />
+                    ))}
+                  </div>
+                </section>
+              )
+          )}
+          {hub.live.length === 0 ? (
+            <VendorEmptyState content={vendorHub.empty} links={vendorHub.links} />
+          ) : (
+            <div className="space-y-8">
+              <VendorToolLinks links={vendorHub.links} />
+              <VendorInterest modes={["business"]} />
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import CultureArticleSidebar from "@/ui/culture/culture-article-sidebar";
+import { brandText, SITE_NAME } from "@/lib/brand";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import {
   getPublishedWeddingCulturePages,
@@ -29,8 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return { title: "Not Found" };
 
   const baseUrl = getStaticSiteUrl();
-  const title = article.seoTitle || article.title;
-  const description = article.seoDescription || article.excerpt || article.description;
+  const title = brandText(article.seoTitle || article.title);
+  const description = brandText(article.seoDescription || article.excerpt || article.description);
   const canonical = `${baseUrl}/wedding-culture/${article.slug}`;
 
   return {
@@ -68,15 +69,15 @@ export default async function WeddingCultureSlugPage({ params }: Props) {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: article.seoTitle || article.title,
+    headline: brandText(article.seoTitle || article.title),
     description: article.seoDescription || article.excerpt || article.description,
     image: article.coverImage ? [article.coverImage] : undefined,
     datePublished: article.createdAt || undefined,
     dateModified: article.updatedAt || article.createdAt || undefined,
     author: article.author?.name
       ? { "@type": "Person", name: article.author.name }
-      : { "@type": "Organization", name: "WeddinPlanner" },
-    publisher: { "@type": "Organization", name: "WeddinPlanner", url: baseUrl },
+      : { "@type": "Organization", name: SITE_NAME },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: baseUrl },
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
     articleSection: article.category || "Wedding Culture",
     about: article.subCategory || undefined,

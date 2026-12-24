@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Put titles, canonicals and robots tags in <head> for every visitor, never streamed in later.
+  htmlLimitedBots: /.*/,
   images: {
     remotePatterns: [
       {

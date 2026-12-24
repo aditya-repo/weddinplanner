@@ -8,7 +8,7 @@ type Props = {
 
 export function generateMuhuratYearComingSoonMetadata(year: string): Metadata {
   return {
-    title: `${year} Wedding Dates | Coming Soon | WeddinPlanner`,
+    title: `${year} Wedding Dates | Coming Soon | Weddin Planner`,
     description: `Auspicious wedding dates and Vivah Muhurat calendar for ${year} is coming soon. Check back later or explore the 2027 muhurat calendar.`,
     robots: "noindex, follow",
   };

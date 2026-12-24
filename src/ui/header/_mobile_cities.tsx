@@ -4,6 +4,7 @@ import { faClose, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { venuesInCity } from "@/lib/vendor-links";
 
 const allCities = [
     {
@@ -97,7 +98,7 @@ const MobileCities: React.FC = () => {
                                 <h4 className="text-lg font-semibold text-main-dark">{item.category}</h4>
                                 <div className="flex flex-wrap text-gray-500">
                                     {item.items.map((city, index) => (
-                                        <Link key={index} href={`/${city.link.replace(" ", "-").toLowerCase()}`} className="py-2 text-sm basis-1/2" title={city.title}>{city.title}</Link>
+                                        <Link key={index} href={venuesInCity(city.title)} onClick={() => setActive(false)} className="py-2 text-sm basis-1/2" title={city.title}>{city.title}</Link>
                                     ))}
                                 </div>
                             </div>

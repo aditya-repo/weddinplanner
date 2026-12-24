@@ -25,9 +25,9 @@ function isLikelyMongoConnectError(err: unknown): boolean {
 
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = getStaticSiteUrl();
-  const title = "Wedding Blogs & Articles | WeddinPlanner";
+  const title = "Wedding Blogs & Articles | Weddin Planner";
   const description =
-    "Explore expert wedding planning tips, real wedding stories, vendor advice, and bridal inspiration on the WeddinPlanner blog.";
+    "Explore expert wedding planning tips, real wedding stories, vendor advice, and bridal inspiration on the Weddin Planner blog.";
 
   return {
     title,

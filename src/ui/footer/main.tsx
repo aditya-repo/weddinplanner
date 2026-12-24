@@ -160,11 +160,10 @@ const FooterCompanyInfo: React.FC = () => {
         </h3>
         <p className="text-gray-700 mb-2">Plan your wedding with Us</p>
         <p className="text-gray-600 md:text-md text-sm">
-          Discover top wedding venues, compare prices, and book your date online
-          at WeddinPlanner.com. Explore banquet halls in Delhi NCR and connect
-          with trusted wedding vendors including photographers, makeup artists,
-          decorators, and caterers — all in one place. Plan your wedding
-          effortlessly with verified reviews and transparent pricing.
+          Find a wedding date by date of birth, check shubh vivah muhurat dates,
+          read about wedding traditions from across India and choose a video
+          invitation to share on WhatsApp. Listings of venues, photographers,
+          makeup artists, decorators and caterers are coming soon.
         </p>
       </div>
       <div className="basis-4/12 mb-6">

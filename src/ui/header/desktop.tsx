@@ -1,4 +1,4 @@
-import { faCloudDownload, faFileText } from "@fortawesome/free-solid-svg-icons";
+import { faCloudDownload } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Navbar from "./_desktop_nav";
 import DesktopCities from "./_desktop_cities";
@@ -22,10 +22,6 @@ const DesktopView: React.FC = () => {
           <DesktopCities />
         </div>
         <div className="flex gap-4">
-          <div className="flex text-white items-center gap-2 text-sm">
-            <FontAwesomeIcon icon={faFileText} className="h-4" />
-            <h4>Write a Review</h4>
-          </div>
           <div className="flex text-white items-center gap-2 text-sm">
             <FontAwesomeIcon icon={faCloudDownload} className="h-4" />
             <h4>Download App</h4>

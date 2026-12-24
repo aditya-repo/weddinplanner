@@ -22,20 +22,21 @@ type PageRouteProps = {
   params: Promise<{ page: string }>;
 };
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: PageRouteProps): Promise<Metadata> {
+  const page = Number.parseInt((await params).page, 10);
   const baseUrl = getStaticSiteUrl();
-  const title = "Wedding Blogs & Articles | WeddinPlanner";
+  const title = `Wedding Blogs & Articles, Page ${page} | Weddin Planner`;
   const description =
-    "Explore expert wedding planning tips, real wedding stories, vendor advice, and bridal inspiration on the WeddinPlanner blog.";
+    `Page ${page}: expert wedding planning tips, real wedding stories, vendor advice, and bridal inspiration on the Weddin Planner blog.`;
 
   return {
     title,
     description,
-    alternates: { canonical: `${baseUrl}/blog` },
+    alternates: { canonical: `${baseUrl}/blog/page/${page}` },
     openGraph: {
       title,
       description,
-      url: `${baseUrl}/blog`,
+      url: `${baseUrl}/blog/page/${page}`,
       type: "website",
     },
     twitter: {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_NAME } from "@/lib/brand";
 import {
   INVITES_BASE_PATH,
   formatInr,
@@ -13,6 +14,7 @@ import { invitePrice, type InviteTemplateData } from "@/lib/invites";
 
 /** Canonical host of the e-invites pages. Fixed on purpose: never taken from the request. */
 export const INVITE_SITE_URL = "https://weddinplanner.com";
+/** Shown on the share images. */
 export const INVITE_BRAND = "weddinplanner.com";
 
 export const inviteUrl = (path: string) => `${INVITE_SITE_URL}${path}`;
@@ -46,7 +48,7 @@ export function generateInviteMetadata(t: InviteTemplateData): Metadata {
       title,
       description,
       url: canonical,
-      siteName: INVITE_BRAND,
+      siteName: SITE_NAME,
       type: "video.other",
       // The 1200x630 share image comes from opengraph-image.tsx.
       videos: [
@@ -63,7 +65,7 @@ export function generateInviteListMetadata(
   path: string,
   templates: InviteTemplateData[]
 ): Metadata {
-  const title = group.seoTitle ?? `${group.title} | ${INVITE_BRAND}`;
+  const title = group.seoTitle ?? `${group.title} | ${SITE_NAME}`;
   const prices = templates.map(invitePrice).filter((p): p is number => !!p);
   // Taken from the live price, so it changes by itself when an offer ends.
   const description = prices.length ? `${group.description} From ${formatInr(Math.min(...prices))}.` : group.description;
@@ -77,7 +79,7 @@ export function generateInviteListMetadata(
       title,
       description,
       url: canonical,
-      siteName: INVITE_BRAND,
+      siteName: SITE_NAME,
       type: "website",
     },
     twitter: { card: "summary_large_image", title, description },
@@ -140,7 +142,7 @@ export function generateInviteStructuredData(t: InviteTemplateData): Record<stri
       image: [t.media.thumbnailUrl],
       sku: t.templateId,
       category: "Digital Wedding Invitation Video",
-      brand: { "@type": "Brand", name: INVITE_BRAND },
+      brand: { "@type": "Brand", name: SITE_NAME },
       subjectOf: { "@id": `${url}#video` },
       additionalProperty: properties.map((p) => ({ "@type": "PropertyValue", ...p })),
       offers: {
@@ -150,7 +152,7 @@ export function generateInviteStructuredData(t: InviteTemplateData): Record<stri
         priceCurrency: t.currency || "INR",
         ...(t.salePrice && t.saleEndsAt ? { priceValidUntil: toIstIso(t.saleEndsAt) } : {}),
         ...(t.availability ? { availability: `https://schema.org/${t.availability}` } : {}),
-        seller: { "@type": "Organization", name: INVITE_BRAND, url: INVITE_SITE_URL },
+        seller: { "@type": "Organization", name: SITE_NAME, url: INVITE_SITE_URL },
       },
     });
   }

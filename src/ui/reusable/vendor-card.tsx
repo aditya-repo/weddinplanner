@@ -1,89 +1,37 @@
-import { IVendorData } from "@/app/vendor/[type]/page";
-import isMobileDevice from "@/util/isMobileScreen";
-import { faCommentSms, faInfoCircle, faPhone, faStar } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Image from "next/image";
 import Link from "next/link";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCircleCheck, faInfoCircle } from "@fortawesome/free-solid-svg-icons";
+import { vendorProfilePath } from "@/lib/vendor-categories";
+import type { PublicVendor } from "@/lib/vendors";
 
-const VendorDisplayCard: React.FC<{data: IVendorData}> = async ({ data }) => {
-  
-  const isMobile = await isMobileDevice()
-  return (
-    <div className="hover:shadow md:rounded-xl p-3 bg-white">
-      <Link href={`/vendor/${data.category}/1`}>
-        <div className="image relative">
-          <Image
-            src={data.image}
-            height={200}
-            width={400}
-            alt="Vendor Name"
-            className="rounded-lg h-60 object-cover w-full"
-          />
-          <div className="absolute bottom-2 right-2 text-white text-xs bg-gray-300 rounded-sm py-0.5 px-1">
-            <div className="text-gray-500 flex items-center">
-              <div className="text-sm">
-                <FontAwesomeIcon icon={faStar} className="w-6 text-main-dark" />
-                <span>{data.rating}</span>
-              </div>
-              <span className="pl-2">5 {"(review)"}</span>
-            </div>
-          </div>
-        </div>
-      </Link>
-      <div className="info-panel">
-        <Link href={'/vendors/1'}>
-          <div className="flex justify-between items-center pt-2 text-gray-600 mb-1">
-            <h4 className="">{data.name}</h4>
-            <div className="py-0.5 px-2 text-sm bg-gray-200">400-600 person</div>
-          </div>
-          <div className="flex justify-between items-center text-sm text-gray-400 mb-1">
-            <div>{data.location}</div>
-            <div>{data.venueType}</div>
-          </div>
-        </Link>
-
-        <div className="flex justify-between items-center text-sm text-gray-400">
-          <div className="flex items-center gap-1">
-            <div className="text-sm text-gray-500">Veg - </div>
-            <div className="text-lg text-gray-800">{data.vegPrice}</div>
-            <div className="text-xs text-gray-400">{"(per plate)"}</div>
-          </div>
-          <div className="flex items-center gap-1">
-            <div className="text-sm text-gray-500">Non Veg -</div>
-            <div className="text-lg text-gray-800">{data.nonVegPrice}</div>
-            <div className="text-xs text-gray-400">{"(per plate)"}</div>
-          </div>
-        </div>
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2 text-xs mt-2">
-            <div className="py-1 px-2 bg-gray-200">18 Rooms</div>
-            <div className="py-1 px-2 bg-gray-200">Inhouse Decor</div>
-            <div className="py-1 px-2 bg-gray-200">3 More +</div>
-          </div>
-          <div className="flex items-center gap-2 mt-1">
-            <FontAwesomeIcon icon={faInfoCircle} className="w-4 text-main-dark" />
-            <span className="text-xs text-gray-600 underline">View Page</span>
-          </div>
-        </div>
-      </div>
-      {isMobile && <div className="flex justify-between items-center gap-4 mt-3">
-        <div className="flex items-center basis-1/2 border-2 border-main-dark gap-2 bg-main-lighter text-main-dark py-1.5 px-2 rounded-full py-2.5 justify-center">
-          <FontAwesomeIcon icon={faCommentSms} className="w-4 text-main-dark" />
-          <h4 className="text-gray-600 text-sm">Safe Chat</h4>
-        </div>
-        <div className="flex items-center basis-1/2 border-2 border-main-dark bg-main-lighter text-main-dark py-1.5 px-2 rounded-full py-2.5 gap-3 justify-center">
-          <FontAwesomeIcon icon={faPhone} className="w-4 text-main-dark" />
-          <h4 className="text-sm text-gray-600">Make a Call</h4>
-        </div>
-      </div>}
-      <details className="mt-3 text-gray-600">
-        <summary className="cursor-pointer text-main-dark">More about {data.name}</summary>
-        <div className="text-sm mx-4 mt-1">
-          <p>{data.description}</p>
-        </div>
-      </details>
+/** The vendor's own cover image, or their initial when there is none. Never a stock photo. */
+export const VendorImage: React.FC<{ vendor: PublicVendor; className: string }> = ({ vendor, className }) =>
+  vendor.image ? (
+    <Image src={vendor.image} height={400} width={800} alt={vendor.name} unoptimized className={`object-cover w-full ${className}`} />
+  ) : (
+    <div aria-hidden="true" className={`flex w-full items-center justify-center bg-main-light text-5xl text-main-dark ${className}`}>
+      {vendor.name.charAt(0).toUpperCase()}
     </div>
   );
-};
+
+/** Shows only what the vendor's profile holds. */
+const VendorDisplayCard: React.FC<{ vendor: PublicVendor; category: string }> = ({ vendor, category }) => (
+  <Link href={vendorProfilePath(category, vendor.id)} className="block hover:shadow md:rounded-xl p-3 bg-white">
+    <VendorImage vendor={vendor} className="rounded-lg h-60" />
+    <div className="flex justify-between items-center gap-3 pt-2 text-gray-600 mb-1">
+      <h3>{vendor.name}</h3>
+      <span className="flex shrink-0 items-center gap-1 text-xs text-green-700">
+        <FontAwesomeIcon icon={faCircleCheck} className="w-4" /> Verified
+      </span>
+    </div>
+    {vendor.city && <p className="text-sm text-gray-500 mb-1">{vendor.city}</p>}
+    {vendor.description && <p className="text-sm text-gray-600 line-clamp-2">{vendor.description}</p>}
+    <div className="flex items-center gap-2 mt-2">
+      <FontAwesomeIcon icon={faInfoCircle} className="w-4 text-main-dark" />
+      <span className="text-xs text-gray-600 underline">View Page</span>
+    </div>
+  </Link>
+);
 
 export default VendorDisplayCard;

@@ -61,7 +61,7 @@ export function buildArticleJsonLd(options: {
     },
     publisher: {
       "@type": "Organization",
-      name: "WeddinPlanner",
+      name: "Weddin Planner",
       url: siteUrl,
     },
     timeRequired: `PT${meta.readingTimeMinutes}M`,

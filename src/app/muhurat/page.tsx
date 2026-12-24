@@ -26,18 +26,18 @@ import { MuhuratArticleShell } from "@/ui/muhurat/muhurat-article-sidebar";
 import UpcomingMuhuratSection from "@/ui/muhurat/upcoming-muhurat-section";
 
 const PAGE_TITLE =
-  "Wedding Muhurat Calendar 2026: Auspicious Marriage Dates Guide";
+  "Wedding Muhurat Calendar: Auspicious Marriage Dates Guide";
 const PAGE_DESCRIPTION =
-  "Find Vivah Muhurat and auspicious wedding dates in 2026. Month-wise Panchang guide, regional traditions, and expert tips for choosing the right Hindu marriage date in India.";
+  "Find Vivah Muhurat and auspicious wedding dates by year and month. Panchang basics, regional traditions and tips for choosing the right Hindu marriage date.";
 
 const KEYWORDS = [
-  "wedding muhurat 2026",
+  "wedding muhurat",
   "vivah muhurat",
-  "auspicious marriage dates 2026",
-  "hindu wedding dates 2026",
+  "auspicious marriage dates",
+  "hindu wedding dates",
   "panchang wedding dates",
   "shubh vivah muhurat",
-  "wedding calendar 2026 india",
+  "wedding calendar india",
   "marriage muhurat by month",
 ];
 
@@ -79,7 +79,7 @@ const ARTICLE_META: MuhuratArticleMeta = {
 };
 
 export const metadata: Metadata = {
-  title: `${PAGE_TITLE} | WeddinPlanner`,
+  title: `${PAGE_TITLE} | Weddin Planner`,
   description: PAGE_DESCRIPTION,
   keywords: KEYWORDS,
   authors: [{ name: ARTICLE_META.author }],
@@ -92,7 +92,7 @@ export const metadata: Metadata = {
     description: PAGE_DESCRIPTION,
     url: `${getStaticSiteUrl()}${MUHURAT_BASE_PATH}`,
     type: "article",
-    siteName: "WeddinPlanner",
+    siteName: "Weddin Planner",
     publishedTime: ARTICLE_META.publishedAt,
     modifiedTime: ARTICLE_META.modifiedAt,
     authors: [ARTICLE_META.author],

@@ -56,7 +56,7 @@ export default function Pagination({
       return pageNum === 1 ? "/blog" : `/blog/page/${pageNum}`;
     }
     // Default: query-based fallback for other sections (e.g. categories)
-    return `${baseUrl}?page=${pageNum}`;
+    return `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}page=${pageNum}`;
   };
 
   return (

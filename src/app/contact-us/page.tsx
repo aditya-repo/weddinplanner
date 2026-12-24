@@ -3,9 +3,10 @@ import Link from "next/link";
 import ContactForm from "./contact-form";
 
 export const metadata: Metadata = {
-  title: "Contact Us | WeddinPlanner",
+  title: "Contact Us | Weddin Planner",
   description:
-    "Get in touch with WeddinPlanner. Reach out for wedding planning support, vendor enquiries, or general questions. We're here to help plan your big day.",
+    "Get in touch with Weddin Planner. Reach out for wedding planning support, vendor enquiries, or general questions. We're here to help plan your big day.",
+  alternates: { canonical: "/contact-us" },
 };
 
 const contactDetails = [

@@ -1,3 +1,5 @@
+import { brandText, SITE_NAME } from "@/lib/brand";
+
 function extractTextFromContent(content: unknown): string {
   if (!content) return "";
   if (typeof content === "string") return content;
@@ -47,12 +49,13 @@ export function generateOpenGraphData(
   author?: string;
 } {
   const site = baseUrl;
-  const title = article.seoTitle || article.title;
-  const description = (article.seoDescription || article.excerpt || article.description || "").substring(0, 200);
+  const title = brandText(article.seoTitle || article.title);
+  const description = brandText(article.seoDescription || article.excerpt || article.description || "").substring(0, 200);
   const image = article.ogImage || article.coverImage || "";
   return {
     title,
     description,
+    siteName: SITE_NAME,
     url: generateCanonicalUrl(article.slug, site),
     type: "article",
     image: image.startsWith("http") ? image : `${site}${image}`,

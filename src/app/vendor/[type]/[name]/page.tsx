@@ -1,9 +1,23 @@
-import VendorDestopMain from "@/ui/vendors/desktop";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getVendorCategory } from "@/lib/vendor-categories";
+import { vendorProfileMetadata } from "@/lib/vendor-profile-page";
+import { getVendor } from "@/lib/vendors";
+import VendorProfile from "@/ui/vendors/vendor-profile";
 
-const VendorPage: React.FC = () => {
-    return (
-       <div className="mx-auto max-w-[1300px]"><VendorDestopMain /></div>
-    ); 
+type Props = { params: Promise<{ type: string; name: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { type, name } = await params;
+  const category = getVendorCategory(type);
+  return category ? vendorProfileMetadata(category, name) : { title: "Not Found" };
 }
 
-export default VendorPage
+/** `name` is the vendor's id. Only verified vendors have a page. */
+export default async function VendorPage({ params }: Props) {
+  const { type, name } = await params;
+  const category = getVendorCategory(type);
+  const vendor = category && (await getVendor(category, name));
+  if (!category || !vendor) notFound();
+  return <VendorProfile vendor={vendor} category={category} />;
+}
