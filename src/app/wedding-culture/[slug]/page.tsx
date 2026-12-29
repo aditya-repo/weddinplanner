@@ -6,6 +6,7 @@ import Link from "next/link";
 import { jsonLd } from "@/lib/invite-seo-utils";
 import CultureArticleSidebar from "@/ui/culture/culture-article-sidebar";
 import { brandText, SITE_NAME } from "@/lib/brand";
+import { prepareArticleHtml } from "@/lib/article-html";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import {
   getPublishedWeddingCulturePages,
@@ -181,7 +182,7 @@ export default async function WeddingCultureSlugPage({ params }: Props) {
         )}
 
         {article.htmlContent ? (
-          <div className="article-content" dangerouslySetInnerHTML={{ __html: article.htmlContent }} />
+          <div className="article-content" dangerouslySetInnerHTML={{ __html: prepareArticleHtml(article.htmlContent, faqs.length ? "questions" : undefined) }} />
         ) : (
           <pre className="whitespace-pre-wrap rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-800">
             {JSON.stringify(article.body, null, 2)}
@@ -189,7 +190,7 @@ export default async function WeddingCultureSlugPage({ params }: Props) {
         )}
 
         {faqs.length > 0 && (
-          <section className="mt-12 border-t border-gray-200 pt-8">
+          <section id="questions" className="mt-12 border-t border-gray-200 pt-8">
             <h2 className="text-2xl font-normal text-main-dark mb-4">
               Frequently Asked Questions
             </h2>

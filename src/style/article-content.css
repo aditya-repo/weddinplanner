@@ -319,3 +319,199 @@
 .article-content sub {
   bottom: -0.25em;
 }
+
+/* Article blocks: contents box, quote card, note and table.
+   The HTML comes from the dashboard editor and src/lib/article-html.ts. */
+html:has(.article-toc) {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.article-toc) {
+    scroll-behavior: auto;
+  }
+}
+
+.article-content h2[id] {
+  scroll-margin-top: 1.5rem;
+}
+
+.article-content .article-toc {
+  margin: 2rem 0;
+  border: 1px solid #f3d5d8;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 6px 24px -14px rgb(168 20 31 / 0.35);
+}
+
+.article-content .article-toc summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.5rem;
+  border-radius: 0.75rem;
+  color: #111827;
+  font-size: 1.125rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.article-content .article-toc summary::-webkit-details-marker {
+  display: none;
+}
+
+.article-content .article-toc summary::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.25rem;
+  border-right: 2px solid var(--color-main-dark);
+  border-bottom: 2px solid var(--color-main-dark);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.article-content .article-toc details[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.article-content .article-toc ol {
+  margin: 0;
+  padding: 0 1rem 1.1rem;
+  list-style: none;
+  counter-reset: section;
+}
+
+.article-content .article-toc li {
+  counter-increment: section;
+  break-inside: avoid;
+}
+
+.article-content .article-toc a {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.375rem;
+  color: #374151;
+  font-size: 0.975rem;
+  line-height: 1.45;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.article-content .article-toc a::before {
+  content: counter(section, decimal-leading-zero);
+  flex-shrink: 0;
+  color: var(--color-main-dark);
+  font-size: 0.85em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.7;
+}
+
+.article-content .article-toc a:hover {
+  background: var(--color-main-light);
+  color: var(--color-main-darker);
+}
+
+.article-content :is(.article-toc :is(a, summary), .tableWrapper):focus-visible {
+  outline: 2px solid var(--color-main-dark);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .article-content .article-toc ol {
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+}
+
+.article-content .article-callout {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.75rem 0;
+  padding: 1.25rem 1.5rem;
+  color: #1f2937;
+}
+
+.article-content .article-callout--quote {
+  border-left: 5px solid var(--color-main-dark);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: linear-gradient(90deg, var(--color-main-light), #fff);
+}
+
+.article-content .article-callout--note {
+  border: 1px solid #ebcf94;
+  border-radius: 0.75rem;
+  background: #fff8e8;
+}
+
+.article-content .article-callout > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.article-content .article-callout :is(p, li) {
+  line-height: 1.75;
+}
+
+.article-content .tableWrapper {
+  margin: 1.75rem 0;
+  border: 1px solid #f0d9db;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+}
+
+.article-content .tableWrapper table {
+  display: table;
+  width: 100%;
+  max-width: none;
+}
+
+.article-content .tableWrapper :is(th, td) {
+  min-width: 9.5rem;
+  padding: 0.9rem 1.1rem;
+  border: 0 solid #f0d9db;
+  text-align: left;
+}
+
+.article-content .tableWrapper :is(th, td) + :is(th, td) {
+  border-left-width: 1px;
+}
+
+.article-content .tableWrapper tr + tr > * {
+  border-top-width: 1px;
+}
+
+.article-content .tableWrapper :is(th, td) p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.article-content .tableWrapper th {
+  background: var(--color-main-darker);
+  color: #fff;
+  font-weight: 600;
+}
+
+.article-content .tableWrapper th p {
+  font-weight: 600;
+}
+
+.article-content .tableWrapper th a {
+  color: inherit;
+}
+
+.article-content .tableWrapper td {
+  background: #fff;
+}
+
+.article-content .tableWrapper tr:nth-child(odd) td {
+  background: #fdf3f4;
+}
+
+.article-content .tableWrapper tr:hover td {
+  background: var(--color-main-light);
+}

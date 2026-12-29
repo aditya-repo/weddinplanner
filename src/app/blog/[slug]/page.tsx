@@ -12,6 +12,7 @@ import {
   generateStructuredData,
 } from "@/lib/seo-utils";
 import { brandText, SITE_NAME } from "@/lib/brand";
+import { prepareArticleHtml } from "@/lib/article-html";
 import { getStaticSiteUrl } from "@/lib/site-config";
 import Carousel from "@/ui/reusable/carousel";
 import LatestBlog from "@/ui/main-page/latest-blog";
@@ -297,7 +298,12 @@ export default async function BlogSlugPage({ params }: Props) {
             {article.htmlContent && (
               <div
                 className="article-content"
-                dangerouslySetInnerHTML={{ __html: article.htmlContent }}
+                dangerouslySetInnerHTML={{
+                  __html: prepareArticleHtml(
+                    article.htmlContent,
+                    article.faqs?.length ? "article-faq-heading" : undefined
+                  ),
+                }}
               />
             )}
 
