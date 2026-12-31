@@ -59,7 +59,12 @@ export default async function BlogMegamenu() {
     <div
       className="w-[920px] bg-white text-gray-700 grid text-sm shadow-lg overflow-hidden"
       style={{
-        gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
+        // Category names are short; article titles get the remaining width
+        gridTemplateColumns: columns
+          .map(({ key }) =>
+            key === "trending-blogs" ? "minmax(0, 1fr)" : "minmax(210px, auto)",
+          )
+          .join(" "),
       }}
     >
       {columns.map((column, index) => (
@@ -74,7 +79,7 @@ export default async function BlogMegamenu() {
               href={link.url}
               className="hover:underline hover:text-main-dark"
             >
-              <p className="mb-2.5">{link.label}</p>
+              <p className="mb-2.5 whitespace-normal">{link.label}</p>
             </Link>
           ))}
         </div>
